@@ -11,6 +11,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const links = [
     { href: '/admin', label: 'داشبورد', exact: true },
     { href: '/admin/users', label: 'کاربران' },
+    { href: '/admin/members', label: 'اعضا' },
+    { href: '/admin/locations', label: 'کشورها و شهرها' },
+    { href: '/admin/services', label: 'وضعیت سرویس‌ها' },
     { href: '/admin/groups', label: 'گروه‌ها' },
     { href: '/admin/notifications', label: 'اعلان‌ها' },
     { href: '/admin/events', label: 'رویدادها' },
