@@ -21,14 +21,29 @@ export class CountryController {
     return countries;
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string): Promise<Country | null> {
-    return this.countryService.findOne(+id);
+  @Get('stats')
+  async getStats(): Promise<{
+    countriesCount: number;
+    citiesCount: number;
+    countriesWithCities: number;
+    averageCitiesPerCountry: number;
+    servicesStatus: {
+      countriesService: boolean;
+      citiesService: boolean;
+      geoNamesAPI: boolean;
+    };
+  }> {
+    return this.countryService.getStats();
   }
 
   @Get('iso/:code')
   async findByIsoCode(@Param('code') code: string): Promise<Country | null> {
     return this.countryService.findByIsoCode(code);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string): Promise<Country | null> {
+    return this.countryService.findOne(+id);
   }
 
   @Post()
@@ -56,20 +71,5 @@ export class CountryController {
   async seedCities(): Promise<{ message: string }> {
     await this.countryService.seedCitiesFromAPI();
     return { message: 'Cities seeded successfully from API' };
-  }
-
-  @Get('stats')
-  async getStats(): Promise<{
-    countriesCount: number;
-    citiesCount: number;
-    countriesWithCities: number;
-    averageCitiesPerCountry: number;
-    servicesStatus: {
-      countriesService: boolean;
-      citiesService: boolean;
-      geoNamesAPI: boolean;
-    };
-  }> {
-    return this.countryService.getStats();
   }
 }
