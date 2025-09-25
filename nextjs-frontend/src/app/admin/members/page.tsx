@@ -17,11 +17,13 @@ type Member = {
 
 export default function AdminMembersPage() {
   const [items, setItems] = useState<Member[]>([]);
+  const [countries, setCountries] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
-  const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country_id?: number; city_id?: number; father_id?: number; spouse_id?: number; current_location?: string }>({ name: '' });
+  const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country_id?: number; city_id?: number; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
   async function load() {
@@ -42,7 +44,41 @@ export default function AdminMembersPage() {
     }
   }
 
-  useEffect(() => { load(); }, []);
+  async function loadCountries() {
+    try {
+      const res = await fetch(`${apiBase}/countries/api-list`);
+      const data = await res.json();
+      setCountries(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error loading countries:', error);
+    }
+  }
+
+  async function loadCities(countryName: string) {
+    if (!countryName) {
+      setCities([]);
+      return;
+    }
+    try {
+      const res = await fetch(`${apiBase}/countries/api-cities`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ country: countryName })
+      });
+      const data = await res.json();
+      setCities(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error loading cities:', error);
+      setCities([]);
+    }
+  }
+
+  useEffect(() => { 
+    load(); 
+    loadCountries();
+  }, []);
 
   const filtered = items.filter((m) => {
     const q = search.trim().toLowerCase();
@@ -203,28 +239,34 @@ export default function AdminMembersPage() {
                   <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
                   <select 
                     value={form.country_id || ''} 
-                    onChange={(e) => setForm({ ...form, country_id: e.target.value ? Number(e.target.value) : undefined })} 
+                    onChange={(e) => {
+                      const countryName = e.target.value;
+                      setForm({ ...form, country_id: countryName, city_id: undefined });
+                      loadCities(countryName);
+                    }} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب کشور</option>
-                    <option value="1">ایران</option>
-                    <option value="2">افغانستان</option>
-                    <option value="3">ترکیه</option>
-                    {/* می‌توانید این گزینه‌ها را از API بارگیری کنید */}
+                    {countries.map((country, index) => (
+                      <option key={index} value={country.name || country.country}>
+                        {country.name || country.country}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
                   <select 
                     value={form.city_id || ''} 
-                    onChange={(e) => setForm({ ...form, city_id: e.target.value ? Number(e.target.value) : undefined })} 
+                    onChange={(e) => setForm({ ...form, city_id: e.target.value })} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب شهر</option>
-                    <option value="1">تهران</option>
-                    <option value="2">مشهد</option>
-                    <option value="3">اصفهان</option>
-                    {/* می‌توانید این گزینه‌ها را از API بارگیری کنید */}
+                    {cities.map((city, index) => (
+                      <option key={index} value={city}>
+                        {city}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
