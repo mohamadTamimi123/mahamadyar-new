@@ -30,7 +30,6 @@ export class CountryController {
     servicesStatus: {
       countriesService: boolean;
       citiesService: boolean;
-      geoNamesAPI: boolean;
       countriesNowAPI: boolean;
     };
   }> {
