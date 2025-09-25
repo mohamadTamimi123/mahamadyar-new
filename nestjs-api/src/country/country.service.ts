@@ -147,4 +147,67 @@ export class CountryService {
       throw error;
     }
   }
+
+  async getStats(): Promise<{
+    countriesCount: number;
+    citiesCount: number;
+    countriesWithCities: number;
+    averageCitiesPerCountry: number;
+    servicesStatus: {
+      countriesService: boolean;
+      citiesService: boolean;
+      geoNamesAPI: boolean;
+    };
+  }> {
+    try {
+      // Count countries and cities
+      const countriesCount = await this.countryRepository.count();
+      const citiesCount = await this.cityRepository.count();
+      
+      // Count countries that have cities
+      const countriesWithCities = await this.countryRepository
+        .createQueryBuilder('country')
+        .leftJoin('country.cities', 'city')
+        .where('city.id IS NOT NULL')
+        .getCount();
+      
+      const averageCitiesPerCountry = countriesCount > 0 ? Math.round(citiesCount / countriesCount) : 0;
+      
+      // Check services status
+      const servicesStatus = {
+        countriesService: true, // If we got here, countries service is working
+        citiesService: true,    // If we got here, cities service is working
+        geoNamesAPI: false,     // We'll test this separately
+      };
+      
+      // Test GeoNames API
+      try {
+        const testResponse = await axios.get('http://api.geonames.org/searchJSON?country=US&maxRows=1&username=demo');
+        servicesStatus.geoNamesAPI = testResponse.status === 200;
+      } catch {
+        servicesStatus.geoNamesAPI = false;
+      }
+      
+      return {
+        countriesCount,
+        citiesCount,
+        countriesWithCities,
+        averageCitiesPerCountry,
+        servicesStatus,
+      };
+    } catch (error) {
+      console.error('Error getting stats:', error);
+      return {
+        countriesCount: 0,
+        citiesCount: 0,
+        countriesWithCities: 0,
+        averageCitiesPerCountry: 0,
+        servicesStatus: {
+          countriesService: false,
+          citiesService: false,
+          geoNamesAPI: false,
+        },
+      };
+    }
+  }
 }

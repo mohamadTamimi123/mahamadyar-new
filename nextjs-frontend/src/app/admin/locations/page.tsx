@@ -1,0 +1,311 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+
+type Country = { id: number; name: string; iso_code?: string; region?: string | null; subregion?: string | null };
+type City = { id: number; name: string; country_id: number; state_province?: string | null; population?: number | null };
+type Stats = {
+  countriesCount: number;
+  citiesCount: number;
+  countriesWithCities: number;
+  averageCitiesPerCountry: number;
+  servicesStatus: {
+    countriesService: boolean;
+    citiesService: boolean;
+    geoNamesAPI: boolean;
+  };
+};
+
+export default function AdminLocationsPage() {
+  const [tab, setTab] = useState<'countries' | 'cities'>('countries');
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [cities, setCities] = useState<City[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [search, setSearch] = useState('');
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+
+  async function loadStats() {
+    try {
+      const res = await fetch(`${apiBase}/countries/stats`);
+      const data = await res.json();
+      setStats(data);
+    } catch {
+      showSnack('error', 'خطا در بارگیری آمار');
+    }
+  }
+
+  async function loadCountries() {
+    try {
+      const res = await fetch(`${apiBase}/countries`);
+      const data = await res.json();
+      setCountries(Array.isArray(data) ? data : []);
+    } catch {
+      showSnack('error', 'خطا در بارگیری کشورها');
+    }
+  }
+
+  async function loadCities() {
+    try {
+      const res = await fetch(`${apiBase}/cities`);
+      const data = await res.json();
+      setCities(Array.isArray(data) ? data : []);
+    } catch {
+      showSnack('error', 'خطا در بارگیری شهرها');
+    }
+  }
+
+  async function importCountries() {
+    setLoading(true);
+    try {
+      const res = await fetch(`${apiBase}/countries/seed`, { method: 'POST' });
+      if (!res.ok) throw new Error();
+      showSnack('success', 'ایمپورت کشورها با موفقیت انجام شد');
+      await Promise.all([loadStats(), loadCountries()]);
+    } catch {
+      showSnack('error', 'ایمپورت کشورها ناموفق بود');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function importCities() {
+    setLoading(true);
+    try {
+      const res = await fetch(`${apiBase}/countries/seed-cities`, { method: 'POST' });
+      if (!res.ok) throw new Error();
+      showSnack('success', 'ایمپورت شهرها با موفقیت انجام شد');
+      await Promise.all([loadStats(), loadCities()]);
+    } catch {
+      showSnack('error', 'ایمپورت شهرها ناموفق بود');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadStats();
+    loadCountries();
+    loadCities();
+  }, []);
+
+  const filteredCountries = countries.filter(c => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.name.toLowerCase().includes(q) ||
+      (c.iso_code || '').toLowerCase().includes(q) ||
+      (c.region || '').toLowerCase().includes(q) ||
+      (c.subregion || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredCities = cities.filter(c => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return c.name.toLowerCase().includes(q);
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 p-6 text-white">
+        <h1 className="mb-2 text-2xl font-bold">کشورها و شهرها</h1>
+        <p className="text-sky-100">مدیریت لیست کشورها و شهرها و ایمپورت خودکار از API</p>
+      </div>
+
+      {/* Status Cards */}
+      {stats && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">کل کشورها</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.countriesCount}</p>
+              </div>
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">کل شهرها</p>
+                <p className="text-2xl font-bold text-green-600">{stats.citiesCount}</p>
+              </div>
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">کشورهای دارای شهر</p>
+                <p className="text-2xl font-bold text-purple-600">{stats.countriesWithCities}</p>
+              </div>
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">میانگین شهر/کشور</p>
+                <p className="text-2xl font-bold text-orange-600">{stats.averageCitiesPerCountry}</p>
+              </div>
+              <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Service Status Cards */}
+      {stats && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.countriesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">سرویس کشورها</p>
+                <p className={`text-sm ${stats.servicesStatus.countriesService ? 'text-green-700' : 'text-red-700'}`}>
+                  {stats.servicesStatus.countriesService ? 'فعال' : 'غیرفعال'}
+                </p>
+              </div>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.countriesService ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${stats.servicesStatus.countriesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.countriesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.citiesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">سرویس شهرها</p>
+                <p className={`text-sm ${stats.servicesStatus.citiesService ? 'text-green-700' : 'text-red-700'}`}>
+                  {stats.servicesStatus.citiesService ? 'فعال' : 'غیرفعال'}
+                </p>
+              </div>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.citiesService ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${stats.servicesStatus.citiesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.citiesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.geoNamesAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">GeoNames API</p>
+                <p className={`text-sm ${stats.servicesStatus.geoNamesAPI ? 'text-green-700' : 'text-red-700'}`}>
+                  {stats.servicesStatus.geoNamesAPI ? 'فعال' : 'غیرفعال'}
+                </p>
+              </div>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.geoNamesAPI ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${stats.servicesStatus.geoNamesAPI ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.geoNamesAPI ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-xl border bg-white p-4 shadow-sm">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-2">
+            <button onClick={() => setTab('countries')} className={`rounded-md px-3 py-1.5 text-sm ${tab === 'countries' ? 'bg-indigo-600 text-white' : 'border'}`}>کشورها</button>
+            <button onClick={() => setTab('cities')} className={`rounded-md px-3 py-1.5 text-sm ${tab === 'cities' ? 'bg-indigo-600 text-white' : 'border'}`}>شهرها</button>
+          </div>
+          <div className="relative w-full sm:w-80">
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو..." className="w-full rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500" />
+            <svg className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={importCountries} disabled={loading} className="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 disabled:opacity-50">ایمپورت کشورها</button>
+            <button onClick={importCities} disabled={loading} className="rounded-md bg-teal-600 px-3 py-1.5 text-white hover:bg-teal-700 disabled:opacity-50">ایمپورت شهرها</button>
+          </div>
+        </div>
+      </div>
+
+      {tab === 'countries' ? (
+        <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="min-w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">نام</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">کد ISO</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">منطقه</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">زیرمنطقه</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredCountries.length === 0 ? (
+                  <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-500">کشوری یافت نشد</td></tr>
+                ) : filteredCountries.map((c) => (
+                  <tr key={c.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-3 text-sm">{c.name}</td>
+                    <td className="px-6 py-3 text-sm ltr:font-mono">{c.iso_code || '—'}</td>
+                    <td className="px-6 py-3 text-sm">{c.region || '—'}</td>
+                    <td className="px-6 py-3 text-sm">{c.subregion || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="min-w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">نام</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">استان/ایالت</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">جمعیت</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredCities.length === 0 ? (
+                  <tr><td colSpan={3} className="px-6 py-8 text-center text-gray-500">شهری یافت نشد</td></tr>
+                ) : filteredCities.map((c) => (
+                  <tr key={c.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-3 text-sm">{c.name}</td>
+                    <td className="px-6 py-3 text-sm">{c.state_province || '—'}</td>
+                    <td className="px-6 py-3 text-sm">{c.population ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {snack && (
+        <div className="fixed right-4 top-20 z-50">
+          <div className={`rounded-lg border px-4 py-3 text-sm shadow-lg ${snack.type === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700'}`}>{snack.message}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+

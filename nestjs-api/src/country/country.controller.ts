@@ -57,4 +57,19 @@ export class CountryController {
     await this.countryService.seedCitiesFromAPI();
     return { message: 'Cities seeded successfully from API' };
   }
+
+  @Get('stats')
+  async getStats(): Promise<{
+    countriesCount: number;
+    citiesCount: number;
+    countriesWithCities: number;
+    averageCitiesPerCountry: number;
+    servicesStatus: {
+      countriesService: boolean;
+      citiesService: boolean;
+      geoNamesAPI: boolean;
+    };
+  }> {
+    return this.countryService.getStats();
+  }
 }
