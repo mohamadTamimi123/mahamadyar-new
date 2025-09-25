@@ -153,6 +153,13 @@ export default function AdminLocationsPage() {
     }
   }, [selectedCountry]);
 
+  // Auto-select first country when countries are loaded and we're in API mode
+  useEffect(() => {
+    if (useApiData && countries.length > 0 && !selectedCountry) {
+      setSelectedCountry(countries[0].name || countries[0].country);
+    }
+  }, [countries, useApiData, selectedCountry]);
+
   const filteredCountries = countries.filter(c => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -428,7 +435,7 @@ export default function AdminLocationsPage() {
                 {filteredCities.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-6 py-8 text-center text-gray-500">
-                      {useApiData && !selectedCountry ? 'ابتدا کشور مورد نظر را انتخاب کنید' : 'شهری یافت نشد'}
+                      {useApiData && !selectedCountry ? 'در حال بارگیری کشورها...' : 'شهری یافت نشد'}
                     </td>
                   </tr>
                 ) : filteredCities.map((c) => (
