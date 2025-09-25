@@ -42,6 +42,8 @@ export default function AdminLocationsPage() {
   const [search, setSearch] = useState('');
   const [useApiData, setUseApiData] = useState(true);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [countrySearch, setCountrySearch] = useState<string>('');
+  const [showCountryDropdown, setShowCountryDropdown] = useState<boolean>(false);
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
   async function loadStats() {
@@ -160,6 +162,20 @@ export default function AdminLocationsPage() {
     }
   }, [countries, useApiData, selectedCountry]);
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (showCountryDropdown) {
+        setShowCountryDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showCountryDropdown]);
+
   const filteredCountries = countries.filter(c => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -171,6 +187,13 @@ export default function AdminLocationsPage() {
       (c.subregion || '').toLowerCase().includes(q) ||
       (c.capital || '').toLowerCase().includes(q)
     );
+  });
+
+  const filteredCountriesForSelect = countries.filter(c => {
+    const q = countrySearch.trim().toLowerCase();
+    if (!q) return true;
+    const countryName = c.name || c.country || '';
+    return countryName.toLowerCase().includes(q);
   });
 
   const filteredCities = cities.filter(c => {
@@ -360,18 +383,55 @@ export default function AdminLocationsPage() {
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
             {tab === 'cities' && useApiData && (
-              <select 
-                value={selectedCountry} 
-                onChange={(e) => setSelectedCountry(e.target.value)}
-                className="rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500 min-w-40"
-              >
-                <option value="">انتخاب کشور</option>
-                {countries.map((country, index) => (
-                  <option key={index} value={country.name || country.country}>
-                    {country.name || country.country}
-                  </option>
-                ))}
-              </select>
+              <div className="relative min-w-40">
+                <div 
+                  className="rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500 cursor-pointer bg-white"
+                  onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">
+                      {selectedCountry || 'انتخاب کشور'}
+                    </span>
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+                
+                {showCountryDropdown && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg z-50 max-h-60 overflow-hidden">
+                    <div className="p-2 border-b">
+                      <input
+                        type="text"
+                        placeholder="جستجو کشور..."
+                        value={countrySearch}
+                        onChange={(e) => setCountrySearch(e.target.value)}
+                        className="w-full px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                    <div className="max-h-48 overflow-y-auto">
+                      {filteredCountriesForSelect.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
+                      ) : (
+                        filteredCountriesForSelect.map((country, index) => (
+                          <div
+                            key={index}
+                            className="px-3 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                            onClick={() => {
+                              setSelectedCountry(country.name || country.country);
+                              setShowCountryDropdown(false);
+                              setCountrySearch('');
+                            }}
+                          >
+                            {country.name || country.country}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
             <div className="relative w-full sm:w-80">
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو..." className="w-full rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500" />
