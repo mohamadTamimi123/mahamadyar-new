@@ -38,6 +38,7 @@ export default function AdminLocationsPage() {
   const [cities, setCities] = useState<City[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(false);
+  const [citiesLoading, setCitiesLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
   const [useApiData, setUseApiData] = useState(true);
@@ -73,6 +74,7 @@ export default function AdminLocationsPage() {
   }
 
   async function loadCities() {
+    setCitiesLoading(true);
     try {
       if (useApiData && selectedCountry) {
         const res = await fetch(`${apiBase}/countries/api-cities`, {
@@ -95,6 +97,8 @@ export default function AdminLocationsPage() {
       }
     } catch {
       showSnack('error', 'خطا در بارگیری شهرها');
+    } finally {
+      setCitiesLoading(false);
     }
   }
 
@@ -397,9 +401,17 @@ export default function AdminLocationsPage() {
                     <span className="text-sm">
                       {selectedCountry || 'انتخاب کشور'}
                     </span>
-                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <div className="flex items-center gap-1">
+                      {citiesLoading && (
+                        <svg className="animate-spin h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                      )}
+                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
                   </div>
                 </div>
                 
@@ -438,21 +450,9 @@ export default function AdminLocationsPage() {
                 )}
               </div>
             )}
-            <div className="relative w-full sm:w-80">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو..." className="w-full rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500" />
-              <svg className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
+            
           </div>
-          <div className="flex gap-2">
-            <button onClick={importCountries} disabled={loading} className="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 disabled:opacity-50">ایمپورت کشورها</button>
-            <button onClick={importCities} disabled={loading} className="rounded-md bg-teal-600 px-3 py-1.5 text-white hover:bg-teal-700 disabled:opacity-50">ایمپورت شهرها</button>
-            <button onClick={syncAllData} disabled={loading} className="rounded-md bg-purple-600 px-3 py-1.5 text-white hover:bg-purple-700 disabled:opacity-50 flex items-center gap-1">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              همگام‌سازی کامل
-            </button>
-          </div>
+         
         </div>
       </div>
 
@@ -497,7 +497,19 @@ export default function AdminLocationsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {filteredCities.length === 0 ? (
+                {citiesLoading ? (
+                  <tr>
+                    <td colSpan={3} className="px-6 py-8 text-center">
+                      <div className="flex items-center justify-center gap-2">
+                        <svg className="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span className="text-gray-600">در حال بارگیری شهرها...</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : filteredCities.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-6 py-8 text-center text-gray-500">
                       {useApiData && !selectedCountry ? 'در حال بارگیری کشورها...' : 'شهری یافت نشد'}
