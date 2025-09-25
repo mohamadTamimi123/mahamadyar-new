@@ -322,7 +322,7 @@ export default function AdminLocationsPage() {
           ); })()}
 
           {(() => {
-            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, countriesNowAPI: false };
             return (
           <div className={`rounded-xl border p-4 shadow-sm ${svc.citiesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
@@ -343,7 +343,7 @@ export default function AdminLocationsPage() {
 
 
           {(() => {
-            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false, countriesNowAPI: false };
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, countriesNowAPI: false };
             return (
           <div className={`rounded-xl border p-4 shadow-sm ${svc.countriesNowAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
