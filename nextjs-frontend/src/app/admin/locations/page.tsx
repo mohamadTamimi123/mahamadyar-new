@@ -28,6 +28,7 @@ type Stats = {
     countriesService: boolean;
     citiesService: boolean;
     geoNamesAPI: boolean;
+    countriesNowAPI: boolean;
   };
 };
 
@@ -261,7 +262,7 @@ export default function AdminLocationsPage() {
 
       {/* Service Status Cards */}
       {stats && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {(() => {
             const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
             return (
@@ -303,7 +304,7 @@ export default function AdminLocationsPage() {
           ); })()}
 
           {(() => {
-            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false, countriesNowAPI: false };
             return (
           <div className={`rounded-xl border p-4 shadow-sm ${svc.geoNamesAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
@@ -316,6 +317,26 @@ export default function AdminLocationsPage() {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${svc.geoNamesAPI ? 'bg-green-100' : 'bg-red-100'}`}>
                 <svg className={`w-4 h-4 ${svc.geoNamesAPI ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={svc.geoNamesAPI ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+                </svg>
+              </div>
+            </div>
+          </div>
+          ); })()}
+
+          {(() => {
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false, countriesNowAPI: false };
+            return (
+          <div className={`rounded-xl border p-4 shadow-sm ${svc.countriesNowAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">CountriesNow API</p>
+                <p className={`text-sm ${svc.countriesNowAPI ? 'text-green-700' : 'text-red-700'}`}>
+                  {svc.countriesNowAPI ? 'فعال' : 'غیرفعال'}
+                </p>
+              </div>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${svc.countriesNowAPI ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${svc.countriesNowAPI ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={svc.countriesNowAPI ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
                 </svg>
               </div>
             </div>

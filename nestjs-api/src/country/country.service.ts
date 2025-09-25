@@ -176,6 +176,7 @@ export class CountryService {
       countriesService: boolean;
       citiesService: boolean;
       geoNamesAPI: boolean;
+      countriesNowAPI: boolean;
     };
   }> {
     try {
@@ -198,6 +199,7 @@ export class CountryService {
         countriesService: countriesCount > 0, // Countries service is working if we have countries
         citiesService: citiesCount > 0,       // Cities service is working if we have cities
         geoNamesAPI: false,                   // We'll test this separately
+        countriesNowAPI: false,               // We'll test this separately
       };
       
       // Test GeoNames API
@@ -206,6 +208,14 @@ export class CountryService {
         servicesStatus.geoNamesAPI = testResponse.status === 200;
       } catch {
         servicesStatus.geoNamesAPI = false;
+      }
+      
+      // Test CountriesNow API
+      try {
+        const testResponse = await axios.get('https://countriesnow.space/api/v0.1/countries');
+        servicesStatus.countriesNowAPI = testResponse.status === 200;
+      } catch {
+        servicesStatus.countriesNowAPI = false;
       }
       
       return {
@@ -226,6 +236,7 @@ export class CountryService {
           countriesService: false,
           citiesService: false,
           geoNamesAPI: false,
+          countriesNowAPI: false,
         },
       };
     }

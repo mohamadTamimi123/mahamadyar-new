@@ -31,6 +31,7 @@ export class CountryController {
       countriesService: boolean;
       citiesService: boolean;
       geoNamesAPI: boolean;
+      countriesNowAPI: boolean;
     };
   }> {
     return this.countryService.getStats();
