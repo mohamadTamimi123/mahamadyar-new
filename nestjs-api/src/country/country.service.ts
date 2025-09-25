@@ -173,9 +173,9 @@ export class CountryService {
       
       // Check services status
       const servicesStatus = {
-        countriesService: true, // If we got here, countries service is working
-        citiesService: true,    // If we got here, cities service is working
-        geoNamesAPI: false,     // We'll test this separately
+        countriesService: countriesCount > 0, // Countries service is working if we have countries
+        citiesService: citiesCount > 0,       // Cities service is working if we have cities
+        geoNamesAPI: false,                   // We'll test this separately
       };
       
       // Test GeoNames API
