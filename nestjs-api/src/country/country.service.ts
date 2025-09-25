@@ -46,6 +46,16 @@ export class CountryService {
     await this.countryRepository.delete(id);
   }
 
+  async getCountriesFromAPI(): Promise<any[]> {
+    try {
+      const response = await axios.get('https://countriesnow.space/api/v0.1/countries');
+      return response.data.data || [];
+    } catch (error) {
+      console.error('Error fetching countries from API:', error);
+      throw new Error('خطا در دریافت لیست کشورها از API');
+    }
+  }
+
   async seedCountriesFromAPI(): Promise<void> {
     try {
       console.log('Starting to seed countries from REST Countries API...');

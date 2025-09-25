@@ -2,7 +2,22 @@
 
 import { useEffect, useState } from 'react';
 
-type Country = { id: number; name: string; iso_code?: string; region?: string | null; subregion?: string | null };
+type Country = { 
+  id?: number; 
+  name: string; 
+  iso_code?: string; 
+  region?: string | null; 
+  subregion?: string | null;
+  // API fields
+  country?: string;
+  iso2?: string;
+  iso3?: string;
+  population?: number;
+  capital?: string;
+  currency?: string;
+  phone?: string;
+  continent?: string;
+};
 type City = { id: number; name: string; country_id: number; state_province?: string | null; population?: number | null };
 type Stats = {
   countriesCount: number;
@@ -24,6 +39,7 @@ export default function AdminLocationsPage() {
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
+  const [useApiData, setUseApiData] = useState(false);
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
   async function loadStats() {
@@ -38,9 +54,15 @@ export default function AdminLocationsPage() {
 
   async function loadCountries() {
     try {
-      const res = await fetch(`${apiBase}/countries`);
-      const data = await res.json();
-      setCountries(Array.isArray(data) ? data : []);
+      if (useApiData) {
+        const res = await fetch(`${apiBase}/countries/api-list`);
+        const data = await res.json();
+        setCountries(Array.isArray(data) ? data : []);
+      } else {
+        const res = await fetch(`${apiBase}/countries`);
+        const data = await res.json();
+        setCountries(Array.isArray(data) ? data : []);
+      }
     } catch {
       showSnack('error', 'خطا در بارگیری کشورها');
     }
@@ -103,16 +125,18 @@ export default function AdminLocationsPage() {
     loadStats();
     loadCountries();
     loadCities();
-  }, []);
+  }, [useApiData]);
 
   const filteredCountries = countries.filter(c => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
       c.name.toLowerCase().includes(q) ||
-      (c.iso_code || '').toLowerCase().includes(q) ||
-      (c.region || '').toLowerCase().includes(q) ||
-      (c.subregion || '').toLowerCase().includes(q)
+      (c.country || '').toLowerCase().includes(q) ||
+      (c.iso_code || c.iso2 || '').toLowerCase().includes(q) ||
+      (c.region || c.continent || '').toLowerCase().includes(q) ||
+      (c.subregion || '').toLowerCase().includes(q) ||
+      (c.capital || '').toLowerCase().includes(q)
     );
   });
 
@@ -125,8 +149,28 @@ export default function AdminLocationsPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 p-6 text-white">
-        <h1 className="mb-2 text-2xl font-bold">کشورها و شهرها</h1>
-        <p className="text-sky-100">مدیریت لیست کشورها و شهرها و ایمپورت خودکار از API</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="mb-2 text-2xl font-bold">کشورها و شهرها</h1>
+            <p className="text-sky-100">مدیریت لیست کشورها و شهرها و ایمپورت خودکار از API</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-sky-100">نمایش از دیتابیس</span>
+            <button
+              onClick={() => setUseApiData(!useApiData)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                useApiData ? 'bg-green-600' : 'bg-gray-300'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  useApiData ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+            <span className="text-sm text-sky-100">نمایش از API</span>
+          </div>
+        </div>
       </div>
 
       {/* Status Cards */}
@@ -286,19 +330,21 @@ export default function AdminLocationsPage() {
                 <tr>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">نام</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">کد ISO</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">منطقه</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">زیرمنطقه</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">منطقه/قاره</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">پایتخت</th>
+                  {useApiData && <th className="px-6 py-3 text-right text-xs font-medium text-gray-500">جمعیت</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {filteredCountries.length === 0 ? (
-                  <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-500">کشوری یافت نشد</td></tr>
-                ) : filteredCountries.map((c) => (
-                  <tr key={c.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-3 text-sm">{c.name}</td>
-                    <td className="px-6 py-3 text-sm ltr:font-mono">{c.iso_code || '—'}</td>
-                    <td className="px-6 py-3 text-sm">{c.region || '—'}</td>
-                    <td className="px-6 py-3 text-sm">{c.subregion || '—'}</td>
+                  <tr><td colSpan={useApiData ? 5 : 4} className="px-6 py-8 text-center text-gray-500">کشوری یافت نشد</td></tr>
+                ) : filteredCountries.map((c, index) => (
+                  <tr key={c.id || index} className="hover:bg-gray-50">
+                    <td className="px-6 py-3 text-sm">{c.name || c.country}</td>
+                    <td className="px-6 py-3 text-sm ltr:font-mono">{c.iso_code || c.iso2 || '—'}</td>
+                    <td className="px-6 py-3 text-sm">{c.region || c.continent || '—'}</td>
+                    <td className="px-6 py-3 text-sm">{c.capital || '—'}</td>
+                    {useApiData && <td className="px-6 py-3 text-sm">{c.population ? c.population.toLocaleString() : '—'}</td>}
                   </tr>
                 ))}
               </tbody>

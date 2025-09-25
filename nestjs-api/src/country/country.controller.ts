@@ -36,6 +36,11 @@ export class CountryController {
     return this.countryService.getStats();
   }
 
+  @Get('api-list')
+  async getCountriesFromAPI(): Promise<any[]> {
+    return this.countryService.getCountriesFromAPI();
+  }
+
   @Get('iso/:code')
   async findByIsoCode(@Param('code') code: string): Promise<Country | null> {
     return this.countryService.findByIsoCode(code);
