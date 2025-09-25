@@ -16,22 +16,19 @@ export class CountryService {
 
   async findAll(): Promise<Country[]> {
     return this.countryRepository.find({
-      relations: ['cities'],
       order: { name: 'ASC' }
     });
   }
 
   async findOne(id: number): Promise<Country | null> {
     return this.countryRepository.findOne({
-      where: { id },
-      relations: ['cities']
+      where: { id }
     });
   }
 
   async findByIsoCode(isoCode: string): Promise<Country | null> {
     return this.countryRepository.findOne({
-      where: { iso_code: isoCode },
-      relations: ['cities']
+      where: { iso_code: isoCode }
     });
   }
 
