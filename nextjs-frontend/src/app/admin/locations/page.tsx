@@ -39,7 +39,7 @@ export default function AdminLocationsPage() {
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
-  const [useApiData, setUseApiData] = useState(false);
+  const [useApiData, setUseApiData] = useState(true);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
