@@ -19,6 +19,8 @@ export default function AdminMembersPage() {
   const [items, setItems] = useState<Member[]>([]);
   const [countries, setCountries] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
+  const [countrySearch, setCountrySearch] = useState<string>('');
+  const [citySearch, setCitySearch] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
@@ -105,6 +107,18 @@ export default function AdminMembersPage() {
     load(); 
     loadCountries();
   }, []);
+
+  const filteredCountries = countries.filter((country) => {
+    const name = (country?.name || country?.country || country || '').toString().toLowerCase();
+    const q = countrySearch.trim().toLowerCase();
+    return !q || name.includes(q);
+  });
+
+  const filteredCities = cities.filter((city) => {
+    const name = (city || '').toString().toLowerCase();
+    const q = citySearch.trim().toLowerCase();
+    return !q || name.includes(q);
+  });
 
   const filtered = items.filter((m) => {
     const q = search.trim().toLowerCase();
@@ -263,17 +277,24 @@ export default function AdminMembersPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
+                  <input
+                    value={countrySearch}
+                    onChange={(e) => setCountrySearch(e.target.value)}
+                    placeholder="جستجوی کشور..."
+                    className="mb-2 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  />
                   <select 
                     value={form.country_id || ''} 
                     onChange={(e) => {
                       const countryName = e.target.value;
                       setForm({ ...form, country_id: countryName, city_id: undefined });
+                      setCitySearch('');
                       loadCities(countryName);
                     }} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب کشور</option>
-                    {countries.map((country, index) => {
+                    {filteredCountries.map((country, index) => {
                       const countryName = country.name || country.country || country;
                       const countryValue = countryName;
                       return (
@@ -286,13 +307,19 @@ export default function AdminMembersPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
+                  <input
+                    value={citySearch}
+                    onChange={(e) => setCitySearch(e.target.value)}
+                    placeholder="جستجوی شهر..."
+                    className="mb-2 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  />
                   <select 
                     value={form.city_id || ''} 
                     onChange={(e) => setForm({ ...form, city_id: e.target.value })} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب شهر</option>
-                    {cities.map((city, index) => (
+                    {filteredCities.map((city, index) => (
                       <option key={index} value={city}>
                         {city}
                       </option>
