@@ -165,12 +165,17 @@ export default function AdminLocationsPage() {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (showCountryDropdown) {
+      const target = event.target as HTMLElement;
+      if (showCountryDropdown && !target.closest('.country-dropdown')) {
         setShowCountryDropdown(false);
+        setCountrySearch('');
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
+    if (showCountryDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -383,7 +388,7 @@ export default function AdminLocationsPage() {
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
             {tab === 'cities' && useApiData && (
-              <div className="relative min-w-40">
+              <div className="relative min-w-40 country-dropdown">
                 <div 
                   className="rounded-lg border px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-indigo-500 cursor-pointer bg-white"
                   onClick={() => setShowCountryDropdown(!showCountryDropdown)}
@@ -400,14 +405,14 @@ export default function AdminLocationsPage() {
                 
                 {showCountryDropdown && (
                   <div className="absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg z-50 max-h-60 overflow-hidden">
-                    <div className="p-2 border-b">
+                    <div className="p-2 border-b" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="text"
                         placeholder="جستجو کشور..."
                         value={countrySearch}
                         onChange={(e) => setCountrySearch(e.target.value)}
                         className="w-full px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                        onClick={(e) => e.stopPropagation()}
+                        autoFocus
                       />
                     </div>
                     <div className="max-h-48 overflow-y-auto">
