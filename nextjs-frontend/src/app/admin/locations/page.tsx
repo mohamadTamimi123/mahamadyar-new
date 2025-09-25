@@ -84,6 +84,21 @@ export default function AdminLocationsPage() {
     }
   }
 
+  async function syncAllData() {
+    setLoading(true);
+    try {
+      const res = await fetch(`${apiBase}/countries/sync-all`, { method: 'POST' });
+      if (!res.ok) throw new Error();
+      const result = await res.json();
+      showSnack('success', result.message || 'همگام‌سازی کامل با موفقیت انجام شد');
+      await Promise.all([loadStats(), loadCountries(), loadCities()]);
+    } catch {
+      showSnack('error', 'همگام‌سازی کامل ناموفق بود');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
     loadStats();
     loadCountries();
@@ -178,53 +193,65 @@ export default function AdminLocationsPage() {
       {/* Service Status Cards */}
       {stats && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.countriesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          {(() => {
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
+            return (
+          <div className={`rounded-xl border p-4 shadow-sm ${svc.countriesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">سرویس کشورها</p>
-                <p className={`text-sm ${stats.servicesStatus.countriesService ? 'text-green-700' : 'text-red-700'}`}>
-                  {stats.servicesStatus.countriesService ? 'فعال' : 'غیرفعال'}
+                <p className={`text-sm ${svc.countriesService ? 'text-green-700' : 'text-red-700'}`}>
+                  {svc.countriesService ? 'فعال' : 'غیرفعال'}
                 </p>
               </div>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.countriesService ? 'bg-green-100' : 'bg-red-100'}`}>
-                <svg className={`w-4 h-4 ${stats.servicesStatus.countriesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.countriesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${svc.countriesService ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${svc.countriesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={svc.countriesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
                 </svg>
               </div>
             </div>
           </div>
+          ); })()}
 
-          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.citiesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          {(() => {
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
+            return (
+          <div className={`rounded-xl border p-4 shadow-sm ${svc.citiesService ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">سرویس شهرها</p>
-                <p className={`text-sm ${stats.servicesStatus.citiesService ? 'text-green-700' : 'text-red-700'}`}>
-                  {stats.servicesStatus.citiesService ? 'فعال' : 'غیرفعال'}
+                <p className={`text-sm ${svc.citiesService ? 'text-green-700' : 'text-red-700'}`}>
+                  {svc.citiesService ? 'فعال' : 'غیرفعال'}
                 </p>
               </div>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.citiesService ? 'bg-green-100' : 'bg-red-100'}`}>
-                <svg className={`w-4 h-4 ${stats.servicesStatus.citiesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.citiesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${svc.citiesService ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${svc.citiesService ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={svc.citiesService ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
                 </svg>
               </div>
             </div>
           </div>
+          ); })()}
 
-          <div className={`rounded-xl border p-4 shadow-sm ${stats.servicesStatus.geoNamesAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+          {(() => {
+            const svc = stats?.servicesStatus || { countriesService: false, citiesService: false, geoNamesAPI: false };
+            return (
+          <div className={`rounded-xl border p-4 shadow-sm ${svc.geoNamesAPI ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">GeoNames API</p>
-                <p className={`text-sm ${stats.servicesStatus.geoNamesAPI ? 'text-green-700' : 'text-red-700'}`}>
-                  {stats.servicesStatus.geoNamesAPI ? 'فعال' : 'غیرفعال'}
+                <p className={`text-sm ${svc.geoNamesAPI ? 'text-green-700' : 'text-red-700'}`}>
+                  {svc.geoNamesAPI ? 'فعال' : 'غیرفعال'}
                 </p>
               </div>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stats.servicesStatus.geoNamesAPI ? 'bg-green-100' : 'bg-red-100'}`}>
-                <svg className={`w-4 h-4 ${stats.servicesStatus.geoNamesAPI ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={stats.servicesStatus.geoNamesAPI ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${svc.geoNamesAPI ? 'bg-green-100' : 'bg-red-100'}`}>
+                <svg className={`w-4 h-4 ${svc.geoNamesAPI ? 'text-green-600' : 'text-red-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={svc.geoNamesAPI ? "M5 13l4 4L19 7" : "M6 18L18 6M6 6l12 12"} />
                 </svg>
               </div>
             </div>
           </div>
+          ); })()}
         </div>
       )}
 
@@ -241,6 +268,12 @@ export default function AdminLocationsPage() {
           <div className="flex gap-2">
             <button onClick={importCountries} disabled={loading} className="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 disabled:opacity-50">ایمپورت کشورها</button>
             <button onClick={importCities} disabled={loading} className="rounded-md bg-teal-600 px-3 py-1.5 text-white hover:bg-teal-700 disabled:opacity-50">ایمپورت شهرها</button>
+            <button onClick={syncAllData} disabled={loading} className="rounded-md bg-purple-600 px-3 py-1.5 text-white hover:bg-purple-700 disabled:opacity-50 flex items-center gap-1">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              همگام‌سازی کامل
+            </button>
           </div>
         </div>
       </div>

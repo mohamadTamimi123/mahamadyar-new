@@ -72,4 +72,25 @@ export class CountryController {
     await this.countryService.seedCitiesFromAPI();
     return { message: 'Cities seeded successfully from API' };
   }
+
+  @Post('sync-all')
+  async syncAllData(): Promise<{ message: string }> {
+    try {
+      console.log('🌍 Starting full database sync...');
+      
+      // First seed countries
+      console.log('📊 Seeding countries from REST Countries API...');
+      await this.countryService.seedCountriesFromAPI();
+      
+      // Then seed cities
+      console.log('🏙️ Seeding cities from GeoNames API...');
+      await this.countryService.seedCitiesFromAPI();
+      
+      console.log('✅ Full database sync completed successfully!');
+      return { message: 'تمام اطلاعات کشورها و شهرها با موفقیت همگام‌سازی شد' };
+    } catch (error) {
+      console.error('❌ Error during full sync:', error);
+      throw error;
+    }
+  }
 }
