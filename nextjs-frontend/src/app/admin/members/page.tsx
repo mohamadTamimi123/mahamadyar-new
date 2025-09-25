@@ -46,11 +46,37 @@ export default function AdminMembersPage() {
 
   async function loadCountries() {
     try {
+      console.log('Loading countries from:', `${apiBase}/countries/api-list`);
+      
+      // Try API endpoint first
       const res = await fetch(`${apiBase}/countries/api-list`);
-      const data = await res.json();
-      setCountries(Array.isArray(data) ? data : []);
+      console.log('API response status:', res.status);
+      
+      if (res.ok) {
+        const data = await res.json();
+        console.log('API countries data:', data);
+        setCountries(Array.isArray(data) ? data : []);
+        return;
+      }
+      
+      // Fallback to regular countries endpoint
+      console.log('Trying fallback endpoint:', `${apiBase}/countries`);
+      const fallbackRes = await fetch(`${apiBase}/countries`);
+      console.log('Fallback response status:', fallbackRes.status);
+      
+      if (fallbackRes.ok) {
+        const fallbackData = await fallbackRes.json();
+        console.log('Fallback countries data:', fallbackData);
+        setCountries(Array.isArray(fallbackData) ? fallbackData : []);
+        return;
+      }
+      
+      // If both fail, set empty array
+      console.log('Both endpoints failed, setting empty array');
+      setCountries([]);
     } catch (error) {
       console.error('Error loading countries:', error);
+      setCountries([]);
     }
   }
 
@@ -247,11 +273,15 @@ export default function AdminMembersPage() {
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب کشور</option>
-                    {countries.map((country, index) => (
-                      <option key={index} value={country.name || country.country}>
-                        {country.name || country.country}
-                      </option>
-                    ))}
+                    {countries.map((country, index) => {
+                      const countryName = country.name || country.country || country;
+                      const countryValue = countryName;
+                      return (
+                        <option key={index} value={countryValue}>
+                          {countryName}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
                 <div>
