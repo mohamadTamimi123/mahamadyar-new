@@ -225,8 +225,7 @@ export class CountryService {
         averageCitiesPerCountry: 0,
         servicesStatus: {
           countriesService: false,
-          citiesService: false,
-          geoNamesAPI: false,
+          citiesService: true,  // Always true since we use API
           countriesNowAPI: false,
         },
       };
