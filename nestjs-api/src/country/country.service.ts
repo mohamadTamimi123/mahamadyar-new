@@ -164,12 +164,13 @@ export class CountryService {
       const countriesCount = await this.countryRepository.count();
       const citiesCount = await this.cityRepository.count();
       
-      // Count countries that have cities
-      const countriesWithCities = await this.countryRepository
-        .createQueryBuilder('country')
-        .leftJoin('country.cities', 'city')
-        .where('city.id IS NOT NULL')
-        .getCount();
+      // Count countries that have cities using a simpler approach
+      const countriesWithCitiesResult = await this.cityRepository
+        .createQueryBuilder('city')
+        .select('COUNT(DISTINCT city.country_id)', 'count')
+        .getRawOne();
+      
+      const countriesWithCities = parseInt(countriesWithCitiesResult?.count || '0');
       
       const averageCitiesPerCountry = countriesCount > 0 ? Math.round(citiesCount / countriesCount) : 0;
       
