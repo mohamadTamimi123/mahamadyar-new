@@ -21,6 +21,8 @@ export default function AdminMembersPage() {
   const [cities, setCities] = useState<any[]>([]);
   const [countrySearch, setCountrySearch] = useState<string>('');
   const [citySearch, setCitySearch] = useState<string>('');
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
@@ -106,6 +108,20 @@ export default function AdminMembersPage() {
   useEffect(() => { 
     load(); 
     loadCountries();
+  }, []);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.country-dropdown') && !target.closest('.city-dropdown')) {
+        setShowCountryDropdown(false);
+        setShowCityDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const filteredCountries = countries.filter((country) => {
@@ -275,56 +291,105 @@ export default function AdminMembersPage() {
 
               {/* کشور و شهر */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
+                <div className="country-dropdown relative">
                   <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
-                  <input
-                    value={countrySearch}
-                    onChange={(e) => setCountrySearch(e.target.value)}
-                    placeholder="جستجوی کشور..."
-                    className="mb-2 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                  />
-                  <select 
-                    value={form.country_id || ''} 
-                    onChange={(e) => {
-                      const countryName = e.target.value;
-                      setForm({ ...form, country_id: countryName, city_id: undefined });
-                      setCitySearch('');
-                      loadCities(countryName);
-                    }} 
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                  >
-                    <option value="">انتخاب کشور</option>
-                    {filteredCountries.map((country, index) => {
-                      const countryName = country.name || country.country || country;
-                      const countryValue = countryName;
-                      return (
-                        <option key={index} value={countryValue}>
-                          {countryName}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowCountryDropdown(!showCountryDropdown)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    >
+                      {form.country_id || 'انتخاب کشور'}
+                    </button>
+                    {showCountryDropdown && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={countrySearch}
+                            onChange={(e) => setCountrySearch(e.target.value)}
+                            placeholder="جستجوی کشور..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredCountries.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
+                          ) : (
+                            filteredCountries.map((country, index) => {
+                              const countryName = country.name || country.country || country;
+                              return (
+                                <button
+                                  key={index}
+                                  type="button"
+                                  onClick={() => {
+                                    setForm({ ...form, country_id: countryName, city_id: undefined });
+                                    setShowCountryDropdown(false);
+                                    setCountrySearch('');
+                                    setCitySearch('');
+                                    loadCities(countryName);
+                                  }}
+                                  className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                                >
+                                  {countryName}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div>
+                <div className="city-dropdown relative">
                   <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
-                  <input
-                    value={citySearch}
-                    onChange={(e) => setCitySearch(e.target.value)}
-                    placeholder="جستجوی شهر..."
-                    className="mb-2 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                  />
-                  <select 
-                    value={form.city_id || ''} 
-                    onChange={(e) => setForm({ ...form, city_id: e.target.value })} 
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                  >
-                    <option value="">انتخاب شهر</option>
-                    {filteredCities.map((city, index) => (
-                      <option key={index} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowCityDropdown(!showCityDropdown)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                      disabled={!form.country_id}
+                    >
+                      {form.city_id || 'انتخاب شهر'}
+                    </button>
+                    {showCityDropdown && form.country_id && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={citySearch}
+                            onChange={(e) => setCitySearch(e.target.value)}
+                            placeholder="جستجوی شهر..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredCities.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">شهری یافت نشد</div>
+                          ) : (
+                            filteredCities.map((city, index) => (
+                              <button
+                                key={index}
+                                type="button"
+                                onClick={() => {
+                                  setForm({ ...form, city_id: city });
+                                  setShowCityDropdown(false);
+                                  setCitySearch('');
+                                }}
+                                className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                              >
+                                {city}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
