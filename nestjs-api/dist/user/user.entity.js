@@ -8,14 +8,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var _a, _b;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.User = void 0;
 const typeorm_1 = require("typeorm");
 const people_entity_1 = require("../people/people.entity");
 const photo_entity_1 = require("../photo/photo.entity");
-const country_entity_1 = require("../country/country.entity");
-const city_entity_1 = require("../city/city.entity");
 const family_branch_entity_1 = require("../family-branch/family-branch.entity");
 const group_entity_1 = require("../groups/group.entity");
 let User = class User {
@@ -31,9 +28,7 @@ let User = class User {
     createdGroups;
     groups;
     role;
-    country_id;
     country;
-    city_id;
     city;
     createdAt;
     updatedAt;
@@ -95,21 +90,11 @@ __decorate([
 ], User.prototype, "role", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
-    __metadata("design:type", Number)
-], User.prototype, "country_id", void 0);
-__decorate([
-    (0, typeorm_1.ManyToOne)(() => country_entity_1.Country, { nullable: true }),
-    (0, typeorm_1.JoinColumn)({ name: 'country_id' }),
-    __metadata("design:type", typeof (_a = typeof country_entity_1.Country !== "undefined" && country_entity_1.Country) === "function" ? _a : Object)
+    __metadata("design:type", String)
 ], User.prototype, "country", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
-    __metadata("design:type", Number)
-], User.prototype, "city_id", void 0);
-__decorate([
-    (0, typeorm_1.ManyToOne)(() => city_entity_1.City, { nullable: true }),
-    (0, typeorm_1.JoinColumn)({ name: 'city_id' }),
-    __metadata("design:type", typeof (_b = typeof city_entity_1.City !== "undefined" && city_entity_1.City) === "function" ? _b : Object)
+    __metadata("design:type", String)
 ], User.prototype, "city", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),

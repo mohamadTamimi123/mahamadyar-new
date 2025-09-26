@@ -1,8 +1,7 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { config as loadEnv } from 'dotenv';
-import { Country } from './country/country.entity';
-import { City } from './city/city.entity';
+// Country and City entities removed - using external APIs now
 
 loadEnv();
 
@@ -13,7 +12,7 @@ const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_DATABASE || 'nestjs_db',
-  entities: [Country, City],
+  entities: [],
   synchronize: false,
 });
 

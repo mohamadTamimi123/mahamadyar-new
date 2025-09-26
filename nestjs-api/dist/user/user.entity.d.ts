@@ -1,7 +1,5 @@
 import { People } from '../people/people.entity';
 import { Photo } from '../photo/photo.entity';
-import { Country } from '../country/country.entity';
-import { City } from '../city/city.entity';
 import { FamilyBranch } from '../family-branch/family-branch.entity';
 import { Group } from '../groups/group.entity';
 export declare class User {
@@ -17,10 +15,8 @@ export declare class User {
     createdGroups: Group[];
     groups: Group[];
     role: string;
-    country_id: number;
-    country: Country;
-    city_id: number;
-    city: City;
+    country: string;
+    city: string;
     createdAt: Date;
     updatedAt: Date;
 }

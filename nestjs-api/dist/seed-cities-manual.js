@@ -3,8 +3,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 require("reflect-metadata");
 const typeorm_1 = require("typeorm");
 const dotenv_1 = require("dotenv");
-const country_entity_1 = require("./country/country.entity");
-const city_entity_1 = require("./city/city.entity");
 (0, dotenv_1.config)();
 const AppDataSource = new typeorm_1.DataSource({
     type: 'postgres',
@@ -13,7 +11,7 @@ const AppDataSource = new typeorm_1.DataSource({
     username: process.env.DB_USERNAME || 'postgres',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_DATABASE || 'nestjs_db',
-    entities: [country_entity_1.Country, city_entity_1.City],
+    entities: [],
     synchronize: false,
 });
 const majorCities = {
@@ -71,8 +69,8 @@ async function seedCitiesManually() {
     try {
         await AppDataSource.initialize();
         console.log('✅ Database connection established');
-        const countryRepository = AppDataSource.getRepository(country_entity_1.Country);
-        const cityRepository = AppDataSource.getRepository(city_entity_1.City);
+        const countryRepository = AppDataSource.getRepository(Country);
+        const cityRepository = AppDataSource.getRepository(City);
         const countries = await countryRepository.find();
         console.log(`📊 Found ${countries.length} countries`);
         let totalCitiesAdded = 0;

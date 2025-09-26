@@ -1,28 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { CountryService } from './country/country.service';
+// CountryService removed - using external APIs now
 
 export async function seedCountriesAndCities() {
-  const app = await NestFactory.createApplicationContext(AppModule);
-  const countryService = app.get(CountryService);
-
-  try {
-    console.log('🌍 Starting database seeding...');
-    
-    // First seed countries
-    console.log('📊 Seeding countries from REST Countries API...');
-    await countryService.seedCountriesFromAPI();
-    
-    // Then seed cities
-    console.log('🏙️ Seeding cities from GeoNames API...');
-    await countryService.seedCitiesFromAPI();
-    
-    console.log('✅ Database seeding completed successfully!');
-  } catch (error) {
-    console.error('❌ Error during seeding:', error);
-  } finally {
-    await app.close();
-  }
+  console.log('🌍 Countries and cities are now fetched from external APIs');
+  console.log('✅ No local seeding needed - using external APIs');
 }
 
 if (require.main === module) {

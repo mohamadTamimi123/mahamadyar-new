@@ -5,8 +5,7 @@ import { config as loadEnv } from 'dotenv';
 import { User } from './user.entity';
 import { People } from '../people/people.entity';
 import { Photo } from '../photo/photo.entity';
-import { Country } from '../country/country.entity';
-import { City } from '../city/city.entity';
+// Country and City entities removed - using external APIs now
 import { FamilyBranch } from '../family-branch/family-branch.entity';
 import { Group } from '../groups/group.entity';
 import { Notification } from '../notifications/notification.entity';
@@ -21,7 +20,7 @@ const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_DATABASE || 'nestjs_db',
-  entities: [User, People, Photo, Country, City, FamilyBranch, Group, Notification, Event],
+  entities: [User, People, Photo, FamilyBranch, Group, Notification, Event],
   synchronize: false,
 });
 

@@ -1,8 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToOne, JoinColumn, OneToMany, ManyToOne, ManyToMany } from 'typeorm';
 import { People } from '../people/people.entity';
 import { Photo } from '../photo/photo.entity';
-import { Country } from '../country/country.entity';
-import { City } from '../city/city.entity';
+// Country and City entities removed - using external APIs now
 import { FamilyBranch } from '../family-branch/family-branch.entity';
 import { Group } from '../groups/group.entity';
 
@@ -51,18 +50,10 @@ export class User {
   role: string;
 
   @Column({ nullable: true })
-  country_id: number;
-
-  @ManyToOne(() => Country, { nullable: true })
-  @JoinColumn({ name: 'country_id' })
-  country: Country;
+  country: string;
 
   @Column({ nullable: true })
-  city_id: number;
-
-  @ManyToOne(() => City, { nullable: true })
-  @JoinColumn({ name: 'city_id' })
-  city: City;
+  city: string;
 
   @CreateDateColumn()
   createdAt: Date;

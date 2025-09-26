@@ -41,8 +41,6 @@ const dotenv_1 = require("dotenv");
 const user_entity_1 = require("./user.entity");
 const people_entity_1 = require("../people/people.entity");
 const photo_entity_1 = require("../photo/photo.entity");
-const country_entity_1 = require("../country/country.entity");
-const city_entity_1 = require("../city/city.entity");
 const family_branch_entity_1 = require("../family-branch/family-branch.entity");
 const group_entity_1 = require("../groups/group.entity");
 const notification_entity_1 = require("../notifications/notification.entity");
@@ -55,7 +53,7 @@ const AppDataSource = new typeorm_1.DataSource({
     username: process.env.DB_USERNAME || 'postgres',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_DATABASE || 'nestjs_db',
-    entities: [user_entity_1.User, people_entity_1.People, photo_entity_1.Photo, country_entity_1.Country, city_entity_1.City, family_branch_entity_1.FamilyBranch, group_entity_1.Group, notification_entity_1.Notification, event_entity_1.Event],
+    entities: [user_entity_1.User, people_entity_1.People, photo_entity_1.Photo, family_branch_entity_1.FamilyBranch, group_entity_1.Group, notification_entity_1.Notification, event_entity_1.Event],
     synchronize: false,
 });
 async function seedSuperAdmin() {
