@@ -115,7 +115,7 @@ export default function AdminMembersPage() {
   }, []);
 
   const filteredCountries = countries.filter((country) => {
-    const name = (country || '').toString().toLowerCase();
+    const name = typeof country === 'string' ? country : (country?.country || '').toString().toLowerCase();
     const q = countrySearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
@@ -309,7 +309,7 @@ export default function AdminMembersPage() {
                             <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
                           ) : (
                             filteredCountries.map((country, index) => {
-                              const countryName = country;
+                              const countryName = typeof country === 'string' ? country : country.country;
                               return (
                                 <button
                                   key={index}
