@@ -386,39 +386,6 @@ export default function AdminMembersPage() {
                 </div>
               </div>
 
-              {/* فیلدهای اختیاری */}
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <h4 className="mb-3 text-sm font-medium text-gray-700">اطلاعات اختیاری</h4>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-sm text-gray-600">مکان فعلی</label>
-                    <input 
-                      value={form.current_location || ''} 
-                      onChange={(e) => setForm({ ...form, current_location: e.target.value })} 
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
-                      placeholder="مثلاً تهران" 
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-sm text-gray-600">پدر (ID)</label>
-                    <input 
-                      value={form.father_id || ''} 
-                      onChange={(e) => setForm({ ...form, father_id: e.target.value ? Number(e.target.value) : undefined })} 
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 ltr:text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
-                      placeholder="اختیاری" 
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-sm text-gray-600">همسر (ID)</label>
-                    <input 
-                      value={form.spouse_id || ''} 
-                      onChange={(e) => setForm({ ...form, spouse_id: e.target.value ? Number(e.target.value) : undefined })} 
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 ltr:text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
-                      placeholder="اختیاری" 
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
             <div className="mt-5 flex items-center justify-end gap-2">
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
