@@ -12,14 +12,14 @@ export class UserService {
 
   async findAll(): Promise<User[]> {
     return this.userRepository.find({
-      relations: ['country', 'city', 'people']
+      relations: ['people']
     });
   }
 
   async findOne(id: number): Promise<User | null> {
     return this.userRepository.findOne({ 
       where: { id },
-      relations: ['country', 'city', 'people']
+      relations: ['people']
     });
   }
 

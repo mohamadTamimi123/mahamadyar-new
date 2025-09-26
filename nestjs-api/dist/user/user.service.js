@@ -24,13 +24,13 @@ let UserService = class UserService {
     }
     async findAll() {
         return this.userRepository.find({
-            relations: ['country', 'city', 'people']
+            relations: ['people']
         });
     }
     async findOne(id) {
         return this.userRepository.findOne({
             where: { id },
-            relations: ['country', 'city', 'people']
+            relations: ['people']
         });
     }
     async create(userData) {
