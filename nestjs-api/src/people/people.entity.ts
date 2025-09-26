@@ -1,8 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
 import { Photo } from '../photo/photo.entity';
 import { FamilyBranch } from '../family-branch/family-branch.entity';
-import { Country } from '../country/country.entity';
-import { City } from '../city/city.entity';
 
 @Entity('people')
 export class People {
@@ -46,10 +44,10 @@ export class People {
   family_branch_id: number | null;
 
   @Column({ nullable: true })
-  country_id: number;
+  country: string;
 
   @Column({ nullable: true })
-  city_id: number;
+  city: string;
 
   // Self-referencing relationship - Father
   @ManyToOne(() => People, (people) => people.children, { nullable: true })
@@ -78,15 +76,6 @@ export class People {
   @JoinColumn({ name: 'family_branch_id' })
   familyBranch: FamilyBranch;
 
-  // Country relationship
-  @ManyToOne(() => Country, { nullable: true })
-  @JoinColumn({ name: 'country_id' })
-  country: Country;
-
-  // City relationship
-  @ManyToOne(() => City, { nullable: true })
-  @JoinColumn({ name: 'city_id' })
-  city: City;
 
   @CreateDateColumn()
   createdAt: Date;

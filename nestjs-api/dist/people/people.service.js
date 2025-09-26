@@ -40,8 +40,8 @@ let PeopleService = class PeopleService {
         const registrationCode = await this.generateUniqueRegistrationCode();
         console.log('=== PEOPLE CREATE DEBUG ===');
         console.log('Received peopleData:', peopleData);
-        console.log('country_id:', peopleData.country_id);
-        console.log('city_id:', peopleData.city_id);
+        console.log('country:', peopleData.country);
+        console.log('city:', peopleData.city);
         const people = this.peopleRepository.create({
             ...peopleData,
             registration_code: registrationCode,

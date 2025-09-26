@@ -9,8 +9,8 @@ type Member = {
   registration_code?: string | null;
   job?: string | null;
   current_location?: string | null;
-  country?: { name: string } | null;
-  city?: { name: string } | null;
+  country?: string | null;
+  city?: string | null;
   profile_completed: boolean;
   createdAt: string;
 };
@@ -27,7 +27,7 @@ export default function AdminMembersPage() {
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
-  const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country_id?: number; city_id?: number; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
+  const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country?: string; city?: string; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [selectedCity, setSelectedCity] = useState<string>('');
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
@@ -52,10 +52,10 @@ export default function AdminMembersPage() {
 
   async function loadCountries() {
     try {
-      console.log('Loading countries from:', `${apiBase}/countries`);
+      console.log('Loading countries from external API:', `${apiBase}/countries/api-list`);
       
-      // Load countries with their IDs
-      const res = await fetch(`${apiBase}/countries`);
+      // Load countries from external API
+      const res = await fetch(`${apiBase}/countries/api-list`);
       console.log('API response status:', res.status);
       
       if (res.ok) {
@@ -74,13 +74,19 @@ export default function AdminMembersPage() {
     }
   }
 
-  async function loadCities(countryId: number) {
-    if (!countryId) {
+  async function loadCities(countryName: string) {
+    if (!countryName) {
       setCities([]);
       return;
     }
     try {
-      const res = await fetch(`${apiBase}/cities?country_id=${countryId}`);
+      const res = await fetch(`${apiBase}/countries/api-cities`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ country: countryName })
+      });
       const data = await res.json();
       setCities(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -109,13 +115,13 @@ export default function AdminMembersPage() {
   }, []);
 
   const filteredCountries = countries.filter((country) => {
-    const name = (country?.name || '').toString().toLowerCase();
+    const name = (country || '').toString().toLowerCase();
     const q = countrySearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
 
   const filteredCities = cities.filter((city) => {
-    const name = (city?.name || '').toString().toLowerCase();
+    const name = (city || '').toString().toLowerCase();
     const q = citySearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
@@ -194,7 +200,7 @@ export default function AdminMembersPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm ltr:font-mono">{m.registration_code || '—'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{m.city?.name && m.country?.name ? `${m.city.name}، ${m.country.name}` : (m.country?.name || '—')}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{m.city && m.country ? `${m.city}، ${m.country}` : (m.country || '—')}</td>
                     <td className="px-6 py-4 text-sm text-gray-600">{m.job || '—'}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${m.profile_completed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
@@ -303,19 +309,19 @@ export default function AdminMembersPage() {
                             <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
                           ) : (
                             filteredCountries.map((country, index) => {
-                              const countryName = country.name;
+                              const countryName = country;
                               return (
                                 <button
                                   key={index}
                                   type="button"
                                   onClick={() => {
-                                    setForm({ ...form, country_id: country.id, city_id: undefined });
+                                    setForm({ ...form, country: countryName, city: undefined });
                                     setSelectedCountry(countryName);
                                     setSelectedCity('');
                                     setShowCountryDropdown(false);
                                     setCountrySearch('');
                                     setCitySearch('');
-                                    loadCities(country.id);
+                                    loadCities(countryName);
                                   }}
                                   className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
                                 >
@@ -336,11 +342,11 @@ export default function AdminMembersPage() {
                       type="button"
                       onClick={() => setShowCityDropdown(!showCityDropdown)}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                      disabled={!form.country_id}
+                      disabled={!form.country}
                     >
                       {selectedCity || 'انتخاب شهر'}
                     </button>
-                    {showCityDropdown && form.country_id && (
+                    {showCityDropdown && form.country && (
                       <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
@@ -362,14 +368,14 @@ export default function AdminMembersPage() {
                                 key={index}
                                 type="button"
                                 onClick={() => {
-                                  setForm({ ...form, city_id: city.id });
-                                  setSelectedCity(city.name);
+                                  setForm({ ...form, city: city });
+                                  setSelectedCity(city);
                                   setShowCityDropdown(false);
                                   setCitySearch('');
                                 }}
                                 className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
                               >
-                                {city.name}
+                                {city}
                               </button>
                             ))
                           )}
