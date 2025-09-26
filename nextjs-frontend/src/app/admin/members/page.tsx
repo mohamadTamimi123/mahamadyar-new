@@ -28,6 +28,8 @@ export default function AdminMembersPage() {
   const [search, setSearch] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
   const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country_id?: number; city_id?: number; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<string>('');
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
   async function load() {
@@ -50,10 +52,10 @@ export default function AdminMembersPage() {
 
   async function loadCountries() {
     try {
-      console.log('Loading countries from:', `${apiBase}/countries/api-list`);
+      console.log('Loading countries from:', `${apiBase}/countries`);
       
-      // Try API endpoint first
-      const res = await fetch(`${apiBase}/countries/api-list`);
+      // Load countries with their IDs
+      const res = await fetch(`${apiBase}/countries`);
       console.log('API response status:', res.status);
       
       if (res.ok) {
@@ -63,20 +65,8 @@ export default function AdminMembersPage() {
         return;
       }
       
-      // Fallback to regular countries endpoint
-      console.log('Trying fallback endpoint:', `${apiBase}/countries`);
-      const fallbackRes = await fetch(`${apiBase}/countries`);
-      console.log('Fallback response status:', fallbackRes.status);
-      
-      if (fallbackRes.ok) {
-        const fallbackData = await fallbackRes.json();
-        console.log('Fallback countries data:', fallbackData);
-        setCountries(Array.isArray(fallbackData) ? fallbackData : []);
-        return;
-      }
-      
-      // If both fail, set empty array
-      console.log('Both endpoints failed, setting empty array');
+      // If fails, set empty array
+      console.log('Endpoint failed, setting empty array');
       setCountries([]);
     } catch (error) {
       console.error('Error loading countries:', error);
@@ -84,19 +74,13 @@ export default function AdminMembersPage() {
     }
   }
 
-  async function loadCities(countryName: string) {
-    if (!countryName) {
+  async function loadCities(countryId: number) {
+    if (!countryId) {
       setCities([]);
       return;
     }
     try {
-      const res = await fetch(`${apiBase}/countries/api-cities`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ country: countryName })
-      });
+      const res = await fetch(`${apiBase}/cities?country_id=${countryId}`);
       const data = await res.json();
       setCities(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -125,13 +109,13 @@ export default function AdminMembersPage() {
   }, []);
 
   const filteredCountries = countries.filter((country) => {
-    const name = (country?.name || country?.country || country || '').toString().toLowerCase();
+    const name = (country?.name || '').toString().toLowerCase();
     const q = countrySearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
 
   const filteredCities = cities.filter((city) => {
-    const name = (city || '').toString().toLowerCase();
+    const name = (city?.name || '').toString().toLowerCase();
     const q = citySearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
@@ -299,7 +283,7 @@ export default function AdminMembersPage() {
                       onClick={() => setShowCountryDropdown(!showCountryDropdown)}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                     >
-                      {form.country_id || 'انتخاب کشور'}
+                      {selectedCountry || 'انتخاب کشور'}
                     </button>
                     {showCountryDropdown && (
                       <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
@@ -319,17 +303,19 @@ export default function AdminMembersPage() {
                             <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
                           ) : (
                             filteredCountries.map((country, index) => {
-                              const countryName = country.name || country.country || country;
+                              const countryName = country.name;
                               return (
                                 <button
                                   key={index}
                                   type="button"
                                   onClick={() => {
-                                    setForm({ ...form, country_id: countryName, city_id: undefined });
+                                    setForm({ ...form, country_id: country.id, city_id: undefined });
+                                    setSelectedCountry(countryName);
+                                    setSelectedCity('');
                                     setShowCountryDropdown(false);
                                     setCountrySearch('');
                                     setCitySearch('');
-                                    loadCities(countryName);
+                                    loadCities(country.id);
                                   }}
                                   className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
                                 >
@@ -352,7 +338,7 @@ export default function AdminMembersPage() {
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                       disabled={!form.country_id}
                     >
-                      {form.city_id || 'انتخاب شهر'}
+                      {selectedCity || 'انتخاب شهر'}
                     </button>
                     {showCityDropdown && form.country_id && (
                       <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
@@ -376,13 +362,14 @@ export default function AdminMembersPage() {
                                 key={index}
                                 type="button"
                                 onClick={() => {
-                                  setForm({ ...form, city_id: city });
+                                  setForm({ ...form, city_id: city.id });
+                                  setSelectedCity(city.name);
                                   setShowCityDropdown(false);
                                   setCitySearch('');
                                 }}
                                 className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
                               >
-                                {city}
+                                {city.name}
                               </button>
                             ))
                           )}
@@ -452,6 +439,8 @@ export default function AdminMembersPage() {
                     setTimeout(() => setSnack(null), 2500);
                     setOpenAdd(false);
                     setForm({ name: '' });
+                    setSelectedCountry('');
+                    setSelectedCity('');
                     load();
                   } catch (e: any) {
                     setSnack({ type: 'error', message: e.message || 'خطا در ایجاد عضو' });
