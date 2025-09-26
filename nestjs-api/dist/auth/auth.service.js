@@ -120,7 +120,7 @@ let AuthService = class AuthService {
     async validateUser(payload) {
         const user = await this.userRepository.findOne({
             where: { id: payload.sub },
-            relations: ['country', 'city', 'people']
+            relations: ['people']
         });
         if (!user) {
             throw new common_1.UnauthorizedException('User not found');
@@ -131,7 +131,7 @@ let AuthService = class AuthService {
         await this.userRepository.update(userId, profileData);
         const updatedUser = await this.userRepository.findOne({
             where: { id: userId },
-            relations: ['country', 'city', 'people']
+            relations: ['people']
         });
         if (!updatedUser) {
             throw new common_1.UnauthorizedException('User not found');

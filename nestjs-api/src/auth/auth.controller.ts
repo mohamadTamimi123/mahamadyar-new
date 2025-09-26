@@ -118,8 +118,8 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('update-profile')
   async updateProfile(@Request() req, @Body() body: { 
-    country_id?: number; 
-    city_id?: number; 
+    country?: string; 
+    city?: string; 
     name?: string; 
     phone?: string; 
   }) {

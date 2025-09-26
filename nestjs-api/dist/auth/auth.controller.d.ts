@@ -66,8 +66,8 @@ export declare class AuthController {
     }>;
     getProfile(req: any): Promise<any>;
     updateProfile(req: any, body: {
-        country_id?: number;
-        city_id?: number;
+        country?: string;
+        city?: string;
         name?: string;
         phone?: string;
     }): Promise<{

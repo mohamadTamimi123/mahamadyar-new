@@ -30,8 +30,8 @@ export declare class AuthService {
     }>;
     validateUser(payload: any): Promise<User>;
     updateProfile(userId: number, profileData: {
-        country_id?: number;
-        city_id?: number;
+        country?: string;
+        city?: string;
         name?: string;
         phone?: string;
     }): Promise<User>;
