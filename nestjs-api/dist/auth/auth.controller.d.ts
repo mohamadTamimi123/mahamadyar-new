@@ -40,8 +40,8 @@ export declare class AuthController {
         sessionId: string;
         email: string;
         password: string;
-        country_id?: number;
-        city_id?: number;
+        country?: string;
+        city?: string;
     }): Promise<{
         user: import("../user/user.entity").User;
         token: string;

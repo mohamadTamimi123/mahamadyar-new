@@ -8,8 +8,8 @@ export interface RegisterDto {
     password: string;
     phone?: string;
     registrationCode: string;
-    country_id?: number;
-    city_id?: number;
+    country?: string;
+    city?: string;
 }
 export interface LoginDto {
     email: string;

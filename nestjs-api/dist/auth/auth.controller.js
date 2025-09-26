@@ -64,8 +64,8 @@ let AuthController = class AuthController {
             password: body.password,
             phone: session.phone,
             registrationCode: session.registrationCode,
-            country_id: body.country_id,
-            city_id: body.city_id,
+            country: body.country,
+            city: body.city,
         };
         const result = await this.authService.register(registerDto);
         this.otpService.deleteSession(body.sessionId);

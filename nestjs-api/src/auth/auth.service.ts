@@ -12,8 +12,8 @@ export interface RegisterDto {
   password: string;
   phone?: string;
   registrationCode: string;
-  country_id?: number;
-  city_id?: number;
+  country?: string;
+  city?: string;
 }
 
 export interface LoginDto {
@@ -32,7 +32,7 @@ export class AuthService {
   ) {}
 
   async register(registerDto: RegisterDto): Promise<{ user: User; token: string }> {
-    const { email, name, password, phone, registrationCode, country_id, city_id } = registerDto;
+    const { email, name, password, phone, registrationCode, country, city } = registerDto;
 
     // Validate registration code
     const people = await this.peopleRepository.findOne({ 
@@ -68,8 +68,8 @@ export class AuthService {
       password: hashedPassword,
       phone,
       people_id: people.id,
-      country_id,
-      city_id,
+      country,
+      city,
     });
 
     const savedUser = await this.userRepository.save(user);

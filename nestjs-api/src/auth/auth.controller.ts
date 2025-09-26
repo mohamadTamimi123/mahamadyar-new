@@ -54,8 +54,8 @@ export class AuthController {
     sessionId: string; 
     email: string; 
     password: string;
-    country_id?: number;
-    city_id?: number;
+    country?: string;
+    city?: string;
   }) {
     const session = this.otpService.getSession(body.sessionId);
     
@@ -73,8 +73,8 @@ export class AuthController {
       password: body.password,
       phone: session.phone,
       registrationCode: session.registrationCode,
-      country_id: body.country_id,
-      city_id: body.city_id,
+      country: body.country,
+      city: body.city,
     };
 
     const result = await this.authService.register(registerDto);
