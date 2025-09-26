@@ -11,8 +11,7 @@ import { ActivityLogModule } from './activity-log/activity-log.module';
 import { GroupModule } from './groups/group.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { EventsModule } from './events/events.module';
-import { CountryModule } from './country/country.module';
-import { CityModule } from './city/city.module';
+import { CountriesModule } from './countries/countries.module';
 import { FamilyBranchModule } from './family-branch/family-branch.module';
 
 @Module({
@@ -42,8 +41,7 @@ import { FamilyBranchModule } from './family-branch/family-branch.module';
     GroupModule,
     NotificationsModule,
     EventsModule,
-    CountryModule,
-    CityModule,
+    CountriesModule,
     FamilyBranchModule,
   ],
   controllers: [AppController],

@@ -20,8 +20,7 @@ const activity_log_module_1 = require("./activity-log/activity-log.module");
 const group_module_1 = require("./groups/group.module");
 const notifications_module_1 = require("./notifications/notifications.module");
 const events_module_1 = require("./events/events.module");
-const country_module_1 = require("./country/country.module");
-const city_module_1 = require("./city/city.module");
+const countries_module_1 = require("./countries/countries.module");
 const family_branch_module_1 = require("./family-branch/family-branch.module");
 let AppModule = class AppModule {
 };
@@ -54,8 +53,7 @@ exports.AppModule = AppModule = __decorate([
             group_module_1.GroupModule,
             notifications_module_1.NotificationsModule,
             events_module_1.EventsModule,
-            country_module_1.CountryModule,
-            city_module_1.CityModule,
+            countries_module_1.CountriesModule,
             family_branch_module_1.FamilyBranchModule,
         ],
         controllers: [app_controller_1.AppController],
