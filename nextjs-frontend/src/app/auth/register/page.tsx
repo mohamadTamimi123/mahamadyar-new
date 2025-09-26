@@ -141,172 +141,213 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-6 py-12">
-      <h1 className="text-2xl font-bold">ثبت‌نام</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        {step === 'invite' && 'برای شروع، کد دعوت خود را وارد کنید'}
-        {step === 'otp' && 'کد تایید ارسال شده را وارد کنید'}
-        {step === 'register' && 'اطلاعات حساب کاربری خود را تکمیل کنید'}
-      </p>
+    <main className="mx-auto max-w-md px-4 py-12 sm:px-6">
+      <div className="mb-8 text-center">
+        <h1 className="text-2xl font-bold">ثبت‌نام</h1>
+        <p className="mt-2 text-sm text-gray-600">
+          {step === 'invite' && 'برای شروع، کد دعوت خود را وارد کنید'}
+          {step === 'otp' && 'کد تایید ارسال شده را وارد کنید'}
+          {step === 'register' && 'اطلاعات حساب کاربری خود را تکمیل کنید'}
+        </p>
+      </div>
 
-      {/* Step 1: Invite Code Validation */}
-      {step === 'invite' && (
-        <form className="mt-6 space-y-4" onSubmit={validateInviteCode}>
-          <div>
-            <label className="block text-sm mb-1">کد دعوت *</label>
-            <input
-              type="text"
-              value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value)}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="کد دعوت خود را وارد کنید"
-              required
-            />
+      {/* Progress Indicator */}
+      <div className="mb-6">
+        <div className="flex items-center justify-center space-x-4">
+          <div className={`flex items-center ${step === 'invite' ? 'text-indigo-600' : step === 'otp' || step === 'register' ? 'text-green-600' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+              step === 'invite' ? 'bg-indigo-100 text-indigo-600' : 
+              step === 'otp' || step === 'register' ? 'bg-green-100 text-green-600' : 
+              'bg-gray-100 text-gray-400'
+            }`}>
+              {step === 'otp' || step === 'register' ? '✓' : '1'}
+            </div>
+            <span className="mr-2 text-sm">کد دعوت</span>
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading ? 'در حال بررسی...' : 'بررسی کد دعوت'}
-          </button>
-        </form>
-      )}
+          
+          <div className={`w-8 h-0.5 ${step === 'otp' || step === 'register' ? 'bg-green-200' : 'bg-gray-200'}`}></div>
+          
+          <div className={`flex items-center ${step === 'otp' ? 'text-indigo-600' : step === 'register' ? 'text-green-600' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+              step === 'otp' ? 'bg-indigo-100 text-indigo-600' : 
+              step === 'register' ? 'bg-green-100 text-green-600' : 
+              'bg-gray-100 text-gray-400'
+            }`}>
+              {step === 'register' ? '✓' : '2'}
+            </div>
+            <span className="mr-2 text-sm">تایید کد</span>
+          </div>
+          
+          <div className={`w-8 h-0.5 ${step === 'register' ? 'bg-green-200' : 'bg-gray-200'}`}></div>
+          
+          <div className={`flex items-center ${step === 'register' ? 'text-indigo-600' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+              step === 'register' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-400'
+            }`}>
+              3
+            </div>
+            <span className="mr-2 text-sm">تکمیل</span>
+          </div>
+        </div>
+      </div>
 
-      {/* Step 2: OTP Verification */}
-      {step === 'otp' && (
-        <form className="mt-6 space-y-4" onSubmit={verifyOtp}>
-          <div className="rounded-md bg-green-50 p-3">
-            <p className="text-sm text-green-800">
-              سلام {peopleInfo?.name} {peopleInfo?.last_name}، کد تایید به شماره شما ارسال شد.
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm mb-1">کد تایید *</label>
-            <input
-              type="text"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="کد ۶ رقمی"
-              maxLength={6}
-              required
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading ? 'در حال تایید...' : 'تایید کد'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStep('invite')}
-            className="w-full text-sm text-gray-600 hover:text-gray-800"
-          >
-            بازگشت به مرحله قبل
-          </button>
-        </form>
-      )}
+      <div className="rounded-2xl border p-6 shadow-sm">
 
-      {/* Step 3: Complete Registration */}
-      {step === 'register' && (
-        <form className="mt-6 space-y-4" onSubmit={completeRegistration}>
-          <div className="rounded-md bg-blue-50 p-3">
-            <p className="text-sm text-blue-800">
-              اطلاعات {peopleInfo?.name} {peopleInfo?.last_name} تایید شد. لطفاً اطلاعات حساب کاربری را تکمیل کنید.
-            </p>
-          </div>
-          
-          <div>
-            <label className="block text-sm mb-1">ایمیل *</label>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm mb-1">رمز عبور *</label>
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm(prev => ({ ...prev, password: e.target.value }))}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm mb-1">شماره تلفن</label>
-            <input
-              type="tel"
-              value={form.phone}
-              onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="09123456789"
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm mb-1">کشور</label>
-            <input
-              type="text"
-              value={form.country}
-              onChange={(e) => setForm(prev => ({ ...prev, country: e.target.value }))}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="ایران"
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm mb-1">شهر</label>
-            <input
-              type="text"
-              value={form.city}
-              onChange={(e) => setForm(prev => ({ ...prev, city: e.target.value }))}
-              className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
-              placeholder="تهران"
-            />
-          </div>
-          
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading ? 'در حال ثبت‌نام...' : 'تکمیل ثبت‌نام'}
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setStep('otp')}
-            className="w-full text-sm text-gray-600 hover:text-gray-800"
-          >
-            بازگشت به مرحله قبل
-          </button>
-        </form>
-      )}
+        {/* Step 1: Invite Code Validation */}
+        {step === 'invite' && (
+          <form className="space-y-4" onSubmit={validateInviteCode}>
+            <div>
+              <label className="mb-1 block text-sm">کد دعوت *</label>
+              <input
+                type="text"
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="کد دعوت خود را وارد کنید"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? 'در حال بررسی...' : 'بررسی کد دعوت'}
+            </button>
+          </form>
+        )}
 
-      <p className="mt-4 text-center text-sm text-gray-600">
-        حساب دارید؟ <Link href="/auth/login" className="font-medium text-indigo-600 hover:text-indigo-700">ورود</Link>
-      </p>
+        {/* Step 2: OTP Verification */}
+        {step === 'otp' && (
+          <form className="space-y-4" onSubmit={verifyOtp}>
+            <div className="rounded-md bg-green-50 p-3">
+              <p className="text-sm text-green-800">
+                سلام {peopleInfo?.name} {peopleInfo?.last_name}، کد تایید به شماره شما ارسال شد.
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm">کد تایید *</label>
+              <input
+                type="text"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="کد ۶ رقمی"
+                maxLength={6}
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? 'در حال تایید...' : 'تایید کد'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep('invite')}
+              className="w-full text-sm text-gray-600 hover:text-gray-800"
+            >
+              بازگشت به مرحله قبل
+            </button>
+          </form>
+        )}
+
+        {/* Step 3: Complete Registration */}
+        {step === 'register' && (
+          <form className="space-y-4" onSubmit={completeRegistration}>
+            <div className="rounded-md bg-blue-50 p-3">
+              <p className="text-sm text-blue-800">
+                اطلاعات {peopleInfo?.name} {peopleInfo?.last_name} تایید شد. لطفاً اطلاعات حساب کاربری را تکمیل کنید.
+              </p>
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm">ایمیل *</label>
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm">رمز عبور *</label>
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => setForm(prev => ({ ...prev, password: e.target.value }))}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm">شماره تلفن</label>
+              <input
+                type="tel"
+                value={form.phone}
+                onChange={(e) => setForm(prev => ({ ...prev, phone: e.target.value }))}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="09123456789"
+              />
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm">کشور</label>
+              <input
+                type="text"
+                value={form.country}
+                onChange={(e) => setForm(prev => ({ ...prev, country: e.target.value }))}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="ایران"
+              />
+            </div>
+            
+            <div>
+              <label className="mb-1 block text-sm">شهر</label>
+              <input
+                type="text"
+                value={form.city}
+                onChange={(e) => setForm(prev => ({ ...prev, city: e.target.value }))}
+                className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                placeholder="تهران"
+              />
+            </div>
+            
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-md bg-indigo-600 py-2.5 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? 'در حال ثبت‌نام...' : 'تکمیل ثبت‌نام'}
+            </button>
+            
+            <button
+              type="button"
+              onClick={() => setStep('otp')}
+              className="w-full text-sm text-gray-600 hover:text-gray-800"
+            >
+              بازگشت به مرحله قبل
+            </button>
+          </form>
+        )}
+
+        <p className="mt-4 text-center text-sm text-gray-600">
+          حساب دارید؟ <Link href="/auth/login" className="font-medium text-indigo-600 hover:text-indigo-700">ورود</Link>
+        </p>
+      </div>
 
       {/* Right-side snackbar */}
       {snack && (
         <div className="fixed right-4 top-20 z-50">
-          <div className={`rounded-md p-3 shadow-lg ${
-            snack.type === 'success' 
-              ? 'bg-green-50 text-green-800 border border-green-200' 
-              : 'bg-red-50 text-red-800 border border-red-200'
-          }`}>
-            <p className="text-sm font-medium">{snack.message}</p>
+          <div className={`rounded-md border px-4 py-2 text-sm shadow-md ${snack.type === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700'}`}>
+            {snack.message}
           </div>
         </div>
       )}
