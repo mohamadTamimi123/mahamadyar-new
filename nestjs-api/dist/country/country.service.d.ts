@@ -11,6 +11,20 @@ export declare class CountryService {
     create(countryData: Partial<Country>): Promise<Country>;
     update(id: number, countryData: Partial<Country>): Promise<Country | null>;
     delete(id: number): Promise<void>;
+    getCountriesFromAPI(): Promise<any[]>;
+    getCitiesFromAPI(countryName: string): Promise<any[]>;
     seedCountriesFromAPI(): Promise<void>;
     seedCitiesFromAPI(): Promise<void>;
+    getStats(): Promise<{
+        countriesCount: number;
+        citiesCount: number;
+        countriesWithCities: number;
+        averageCitiesPerCountry: number;
+        servicesStatus: {
+            countriesService: boolean;
+            citiesService: boolean;
+            geoNamesAPI: boolean;
+            countriesNowAPI: boolean;
+        };
+    }>;
 }

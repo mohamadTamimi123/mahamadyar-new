@@ -29,11 +29,20 @@ let CountryController = class CountryController {
         }
         return countries;
     }
-    async findOne(id) {
-        return this.countryService.findOne(+id);
+    async getStats() {
+        return this.countryService.getStats();
+    }
+    async getCountriesFromAPI() {
+        return this.countryService.getCountriesFromAPI();
+    }
+    async getCitiesFromAPI(body) {
+        return this.countryService.getCitiesFromAPI(body.country);
     }
     async findByIsoCode(code) {
         return this.countryService.findByIsoCode(code);
+    }
+    async findOne(id) {
+        return this.countryService.findOne(+id);
     }
     async create(countryData) {
         return this.countryService.create(countryData);
@@ -52,6 +61,21 @@ let CountryController = class CountryController {
         await this.countryService.seedCitiesFromAPI();
         return { message: 'Cities seeded successfully from API' };
     }
+    async syncAllData() {
+        try {
+            console.log('🌍 Starting full database sync...');
+            console.log('📊 Seeding countries from REST Countries API...');
+            await this.countryService.seedCountriesFromAPI();
+            console.log('🏙️ Seeding cities from GeoNames API...');
+            await this.countryService.seedCitiesFromAPI();
+            console.log('✅ Full database sync completed successfully!');
+            return { message: 'تمام اطلاعات کشورها و شهرها با موفقیت همگام‌سازی شد' };
+        }
+        catch (error) {
+            console.error('❌ Error during full sync:', error);
+            throw error;
+        }
+    }
 };
 exports.CountryController = CountryController;
 __decorate([
@@ -62,12 +86,24 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CountryController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id')),
+    (0, common_1.Get)('stats'),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
-], CountryController.prototype, "findOne", null);
+], CountryController.prototype, "getStats", null);
+__decorate([
+    (0, common_1.Get)('api-list'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], CountryController.prototype, "getCountriesFromAPI", null);
+__decorate([
+    (0, common_1.Post)('api-cities'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], CountryController.prototype, "getCitiesFromAPI", null);
 __decorate([
     (0, common_1.Get)('iso/:code'),
     __param(0, (0, common_1.Param)('code')),
@@ -75,6 +111,13 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], CountryController.prototype, "findByIsoCode", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], CountryController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Body)()),
@@ -109,6 +152,12 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], CountryController.prototype, "seedCities", null);
+__decorate([
+    (0, common_1.Post)('sync-all'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], CountryController.prototype, "syncAllData", null);
 exports.CountryController = CountryController = __decorate([
     (0, common_1.Controller)('countries'),
     __metadata("design:paramtypes", [country_service_1.CountryService])

@@ -31,20 +31,17 @@ let CountryService = class CountryService {
     }
     async findAll() {
         return this.countryRepository.find({
-            relations: ['cities'],
             order: { name: 'ASC' }
         });
     }
     async findOne(id) {
         return this.countryRepository.findOne({
-            where: { id },
-            relations: ['cities']
+            where: { id }
         });
     }
     async findByIsoCode(isoCode) {
         return this.countryRepository.findOne({
-            where: { iso_code: isoCode },
-            relations: ['cities']
+            where: { iso_code: isoCode }
         });
     }
     async create(countryData) {
@@ -57,6 +54,28 @@ let CountryService = class CountryService {
     }
     async delete(id) {
         await this.countryRepository.delete(id);
+    }
+    async getCountriesFromAPI() {
+        try {
+            const response = await axios_1.default.get('https://countriesnow.space/api/v0.1/countries');
+            return response.data.data || [];
+        }
+        catch (error) {
+            console.error('Error fetching countries from API:', error);
+            throw new Error('خطا در دریافت لیست کشورها از API');
+        }
+    }
+    async getCitiesFromAPI(countryName) {
+        try {
+            const response = await axios_1.default.post('https://countriesnow.space/api/v0.1/countries/cities', {
+                country: countryName
+            });
+            return response.data.data || [];
+        }
+        catch (error) {
+            console.error('Error fetching cities from API:', error);
+            throw new Error(`خطا در دریافت لیست شهرهای ${countryName} از API`);
+        }
     }
     async seedCountriesFromAPI() {
         try {
@@ -136,6 +155,60 @@ let CountryService = class CountryService {
         catch (error) {
             console.error('Error seeding cities:', error);
             throw error;
+        }
+    }
+    async getStats() {
+        try {
+            const countriesCount = await this.countryRepository.count();
+            const citiesCount = await this.cityRepository.count();
+            const countriesWithCitiesResult = await this.cityRepository
+                .createQueryBuilder('city')
+                .select('COUNT(DISTINCT city.country_id)', 'count')
+                .getRawOne();
+            const countriesWithCities = parseInt(countriesWithCitiesResult?.count || '0');
+            const averageCitiesPerCountry = countriesCount > 0 ? Math.round(citiesCount / countriesCount) : 0;
+            const servicesStatus = {
+                countriesService: countriesCount > 0,
+                citiesService: true,
+                geoNamesAPI: false,
+                countriesNowAPI: false,
+            };
+            try {
+                const geoNamesResponse = await axios_1.default.get('http://api.geonames.org/searchJSON?country=US&maxRows=1&username=demo');
+                servicesStatus.geoNamesAPI = geoNamesResponse.status === 200;
+            }
+            catch {
+                servicesStatus.geoNamesAPI = false;
+            }
+            try {
+                const testResponse = await axios_1.default.get('https://countriesnow.space/api/v0.1/countries');
+                servicesStatus.countriesNowAPI = testResponse.status === 200;
+            }
+            catch {
+                servicesStatus.countriesNowAPI = false;
+            }
+            return {
+                countriesCount,
+                citiesCount,
+                countriesWithCities,
+                averageCitiesPerCountry,
+                servicesStatus,
+            };
+        }
+        catch (error) {
+            console.error('Error getting stats:', error);
+            return {
+                countriesCount: 0,
+                citiesCount: 0,
+                countriesWithCities: 0,
+                averageCitiesPerCountry: 0,
+                servicesStatus: {
+                    countriesService: false,
+                    citiesService: true,
+                    geoNamesAPI: false,
+                    countriesNowAPI: false,
+                },
+            };
         }
     }
 };

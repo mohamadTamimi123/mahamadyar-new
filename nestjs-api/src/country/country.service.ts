@@ -198,8 +198,17 @@ export class CountryService {
       const servicesStatus = {
         countriesService: countriesCount > 0, // Countries service is working if we have countries
         citiesService: true,                   // Cities service is always active (using API)
+        geoNamesAPI: false,                   // We'll test this separately
         countriesNowAPI: false,               // We'll test this separately
       };
+      
+      // Test GeoNames API
+      try {
+        const geoNamesResponse = await axios.get('http://api.geonames.org/searchJSON?country=US&maxRows=1&username=demo');
+        servicesStatus.geoNamesAPI = geoNamesResponse.status === 200;
+      } catch {
+        servicesStatus.geoNamesAPI = false;
+      }
       
       // Test CountriesNow API
       try {
@@ -226,6 +235,7 @@ export class CountryService {
         servicesStatus: {
           countriesService: false,
           citiesService: true,  // Always true since we use API
+          geoNamesAPI: false,
           countriesNowAPI: false,
         },
       };
