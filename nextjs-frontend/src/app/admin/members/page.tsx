@@ -23,6 +23,9 @@ export default function AdminMembersPage() {
   const [citySearch, setCitySearch] = useState<string>('');
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [fatherSearch, setFatherSearch] = useState<string>('');
+  const [showFatherDropdown, setShowFatherDropdown] = useState(false);
+  const [selectedFather, setSelectedFather] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
@@ -104,9 +107,10 @@ export default function AdminMembersPage() {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.country-dropdown') && !target.closest('.city-dropdown')) {
+      if (!target.closest('.country-dropdown') && !target.closest('.city-dropdown') && !target.closest('.father-dropdown')) {
         setShowCountryDropdown(false);
         setShowCityDropdown(false);
+        setShowFatherDropdown(false);
       }
     };
 
@@ -123,6 +127,12 @@ export default function AdminMembersPage() {
   const filteredCities = cities.filter((city) => {
     const name = (city || '').toString().toLowerCase();
     const q = citySearch.trim().toLowerCase();
+    return !q || name.includes(q);
+  });
+
+  const filteredFathers = items.filter((person) => {
+    const name = `${person.name} ${person.last_name || ''}`.trim().toLowerCase();
+    const q = fatherSearch.trim().toLowerCase();
     return !q || name.includes(q);
   });
 
@@ -251,20 +261,53 @@ export default function AdminMembersPage() {
                     placeholder="نام خانوادگی" 
                   />
                 </div>
-                <div>
+                <div className="father-dropdown relative">
                   <label className="mb-1 block text-sm font-medium text-gray-700">پدر</label>
-                  <select 
-                    value={form.father_id || ''} 
-                    onChange={(e) => setForm({ ...form, father_id: e.target.value ? Number(e.target.value) : undefined })} 
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-                  >
-                    <option value="">انتخاب پدر</option>
-                    {items.map((person) => (
-                      <option key={person.id} value={person.id}>
-                        {person.name} {person.last_name ? person.last_name : ''}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowFatherDropdown(!showFatherDropdown)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    >
+                      {selectedFather || 'انتخاب پدر'}
+                    </button>
+                    {showFatherDropdown && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={fatherSearch}
+                            onChange={(e) => setFatherSearch(e.target.value)}
+                            placeholder="جستجوی پدر..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredFathers.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">پدری یافت نشد</div>
+                          ) : (
+                            filteredFathers.map((person) => (
+                              <button
+                                key={person.id}
+                                type="button"
+                                onClick={() => {
+                                  setForm({ ...form, father_id: person.id });
+                                  setSelectedFather(`${person.name} ${person.last_name || ''}`.trim());
+                                  setShowFatherDropdown(false);
+                                  setFatherSearch('');
+                                }}
+                                className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                              >
+                                {person.name} {person.last_name || ''}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -429,6 +472,7 @@ export default function AdminMembersPage() {
                     setForm({ name: '' });
                     setSelectedCountry('');
                     setSelectedCity('');
+                    setSelectedFather('');
                     load();
                   } catch (e: any) {
                     setSnack({ type: 'error', message: e.message || 'خطا در ایجاد عضو' });
