@@ -1,0 +1,109 @@
+import { Controller, Get, Post, Body, Query, UseGuards, Request, Param, Delete, Put } from '@nestjs/common';
+import { CalendarService } from './calendar.service';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { UserService } from '../user/user.service';
+
+@Controller('calendar')
+@UseGuards(JwtAuthGuard)
+export class CalendarController {
+  constructor(
+    private readonly calendarService: CalendarService,
+    private readonly userService: UserService
+  ) {}
+
+  @Get('auth-url')
+  async getAuthUrl(): Promise<{ authUrl: string }> {
+    const authUrl = await this.calendarService.getAuthUrl();
+    return { authUrl };
+  }
+
+  @Post('auth')
+  async authenticate(@Body() body: { code: string }, @Request() req): Promise<{ success: boolean; tokens: any }> {
+    const tokens = await this.calendarService.getAccessToken(body.code);
+    
+    // Store tokens in user's database record
+    await this.userService.update(req.user.id, { calendar_tokens: tokens });
+    
+    return { success: true, tokens };
+  }
+
+  @Get('calendars')
+  async getCalendars(@Request() req): Promise<any[]> {
+    // Get user's stored tokens and set them
+    const userTokens = req.user.calendarTokens; // You'll need to add this to user entity
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    return this.calendarService.getCalendarList();
+  }
+
+  @Get('events')
+  async getEvents(
+    @Query('calendarId') calendarId: string = 'primary',
+    @Query('timeMin') timeMin?: string,
+    @Query('timeMax') timeMax?: string,
+    @Request() req
+  ): Promise<any[]> {
+    // Get user's stored tokens and set them
+    const userTokens = req.user.calendarTokens;
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    return this.calendarService.getEvents(calendarId, timeMin, timeMax);
+  }
+
+  @Post('events')
+  async createEvent(
+    @Body() body: { calendarId?: string; event: any },
+    @Request() req
+  ): Promise<any> {
+    const userTokens = req.user.calendarTokens;
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    return this.calendarService.createEvent(body.calendarId || 'primary', body.event);
+  }
+
+  @Put('events/:eventId')
+  async updateEvent(
+    @Param('eventId') eventId: string,
+    @Body() body: { calendarId?: string; event: any },
+    @Request() req
+  ): Promise<any> {
+    const userTokens = req.user.calendarTokens;
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    return this.calendarService.updateEvent(body.calendarId || 'primary', eventId, body.event);
+  }
+
+  @Delete('events/:eventId')
+  async deleteEvent(
+    @Param('eventId') eventId: string,
+    @Query('calendarId') calendarId: string = 'primary',
+    @Request() req
+  ): Promise<{ success: boolean }> {
+    const userTokens = req.user.calendarTokens;
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    await this.calendarService.deleteEvent(calendarId, eventId);
+    return { success: true };
+  }
+
+  @Post('sync-family-events')
+  async syncFamilyEvents(@Body() body: { events: any[] }, @Request() req): Promise<{ success: boolean }> {
+    const userTokens = req.user.calendarTokens;
+    if (userTokens) {
+      await this.calendarService.setCredentials(userTokens);
+    }
+    
+    await this.calendarService.syncFamilyEvents(body.events);
+    return { success: true };
+  }
+}

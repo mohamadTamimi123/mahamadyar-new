@@ -13,6 +13,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { EventsModule } from './events/events.module';
 import { CountriesModule } from './countries/countries.module';
 import { FamilyBranchModule } from './family-branch/family-branch.module';
+import { CalendarModule } from './calendar/calendar.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { FamilyBranchModule } from './family-branch/family-branch.module';
     EventsModule,
     CountriesModule,
     FamilyBranchModule,
+    CalendarModule,
   ],
   controllers: [AppController],
   providers: [AppService],

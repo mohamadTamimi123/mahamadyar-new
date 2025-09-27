@@ -34,6 +34,7 @@ let User = class User {
     role;
     country;
     city;
+    calendar_tokens;
     createdAt;
     updatedAt;
 };
@@ -116,6 +117,10 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], User.prototype, "city", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true }),
+    __metadata("design:type", Object)
+], User.prototype, "calendar_tokens", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

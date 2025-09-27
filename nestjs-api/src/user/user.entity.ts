@@ -67,6 +67,9 @@ export class User {
   @Column({ nullable: true })
   city: string;
 
+  @Column({ type: 'jsonb', nullable: true })
+  calendar_tokens: any;
+
   @CreateDateColumn()
   createdAt: Date;
 

@@ -21,6 +21,7 @@ export declare class User {
     role: string;
     country: string;
     city: string;
+    calendar_tokens: any;
     createdAt: Date;
     updatedAt: Date;
 }

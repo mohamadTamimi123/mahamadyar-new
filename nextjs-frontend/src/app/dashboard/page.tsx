@@ -166,6 +166,7 @@ export default function DashboardPage() {
             <a href="/dashboard/profile" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">پروفایل</a>
             <a href="/dashboard/family" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">خانواده</a>
             <a href="/dashboard/events" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">رویدادها</a>
+            <a href="/dashboard/calendar" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">تقویم</a>
             <a href="/dashboard/notifications" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">اعلان‌ها</a>
             <a href="/dashboard/requests" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">درخواست‌ها</a>
             <a href="/dashboard/settings" className="rounded-md border px-3 py-2 text-center hover:bg-gray-50">تنظیمات</a>

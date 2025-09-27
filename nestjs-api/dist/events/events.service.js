@@ -145,7 +145,7 @@ let EventsService = class EventsService {
         }
         event.is_approved = approved;
         event.approved_by_user_id = approverId;
-        event.approval_notes = notes;
+        event.approval_notes = notes || null;
         event.approved_at = new Date();
         return this.repo.save(event);
     }
