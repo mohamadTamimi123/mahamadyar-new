@@ -135,11 +135,11 @@ export class PhotoController {
 }
 
 // Public endpoints (no authentication required)
-@Controller('photos')
+@Controller('photos/public')
 export class PublicPhotoController {
   constructor(private readonly photoService: PhotoService) {}
 
-  @Get('public/:id')
+  @Get(':id')
   async getPublicPhotoFile(@Param('id') id: string, @Res() res: Response) {
     const photo = await this.photoService.findPublicPhoto(+id);
     
