@@ -43,7 +43,7 @@ export default function GalleryPage() {
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://72.60.81.203:3000').replace(/\/$/, '');
 
   // Crop utility functions
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
