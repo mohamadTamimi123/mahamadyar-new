@@ -401,7 +401,7 @@ export default function FamilyPage() {
 
       {/* Add Member Modal */}
       {openAdd && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4">
           <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold">افزودن عضو جدید</h3>
@@ -445,7 +445,7 @@ export default function FamilyPage() {
                       {selectedFather || 'انتخاب پدر'}
                     </button>
                     {showFatherDropdown && (
-                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-[70] mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
@@ -526,7 +526,7 @@ export default function FamilyPage() {
                       {selectedCountry || 'انتخاب کشور'}
                     </button>
                     {showCountryDropdown && (
-                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-[70] mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
@@ -585,7 +585,7 @@ export default function FamilyPage() {
                       {selectedCity || 'انتخاب شهر'}
                     </button>
                     {showCityDropdown && form.country && (
-                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-[70] mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
