@@ -13,6 +13,32 @@ export default function LoginPage() {
 
   const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5008';
 
+  async function handleGoogleLogin() {
+    setLoading(true);
+    setSnack(null);
+    try {
+      // Redirect to Google OAuth
+      window.location.href = `${apiBase}/auth/google`;
+    } catch (err: any) {
+      setSnack({ type: 'error', message: err?.message || 'خطا در ورود با Google' });
+      setLoading(false);
+      setTimeout(() => setSnack(null), 3000);
+    }
+  }
+
+  async function handleAppleLogin() {
+    setLoading(true);
+    setSnack(null);
+    try {
+      // Redirect to Apple OAuth
+      window.location.href = `${apiBase}/auth/apple`;
+    } catch (err: any) {
+      setSnack({ type: 'error', message: err?.message || 'خطا در ورود با Apple ID' });
+      setLoading(false);
+      setTimeout(() => setSnack(null), 3000);
+    }
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSnack(null);
@@ -66,20 +92,30 @@ export default function LoginPage() {
       <div className="rounded-2xl border p-6 shadow-sm">
         {/* Social auth */}
         <div className="grid gap-3 sm:grid-cols-2">
-          <button type="button" className="inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm hover:bg-gray-50">
+          <button 
+            type="button" 
+            onClick={handleGoogleLogin}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M21.6 12.227c0-.68-.061-1.333-.176-1.96H12v3.709h5.381a4.602 4.602 0 0 1-1.995 3.017v2.505h3.228c1.888-1.737 2.986-4.294 2.986-7.271Z" fill="#4285F4"/>
               <path d="M12 22c2.7 0 4.968-.894 6.624-2.417l-3.228-2.505c-.896.6-2.041.954-3.396.954-2.61 0-4.817-1.761-5.606-4.126H3.03v2.594A9.996 9.996 0 0 0 12 22Z" fill="#34A853"/>
               <path d="M6.394 13.906A6.01 6.01 0 0 1 6.08 12c0-.663.114-1.306.314-1.906V7.5H3.03A10.003 10.003 0 0 0 2 12c0 1.623.39 3.158 1.03 4.5l3.364-2.594Z" fill="#FBBC05"/>
               <path d="M12 5.5c1.47 0 2.793.506 3.833 1.497l2.875-2.875C16.964 2.943 14.7 2 12 2A9.996 9.996 0 0 0 3.03 7.5l3.364 2.594C7.183 7.73 9.39 5.5 12 5.5Z" fill="#EA4335"/>
             </svg>
-            ورود با گوگل
+            {loading ? 'در حال ورود...' : 'ورود با گوگل'}
           </button>
-          <button type="button" className="inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm hover:bg-gray-50">
+          <button 
+            type="button" 
+            onClick={handleAppleLogin}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M16.365 1.43c0 1.14-.454 2.197-1.28 3.04-.826.844-2.186 1.483-3.329 1.372-.145-1.1.48-2.271 1.315-3.097.908-.916 2.451-1.577 3.294-1.315ZM20.66 20.29c-.974 1.447-1.975 2.88-3.553 2.905-1.56.03-2.06-.944-3.845-.944-1.785 0-2.338.915-3.81.973-1.513.059-2.663-1.563-3.647-3.002-1.986-2.879-3.51-8.153-1.47-11.719A5.445 5.445 0 0 1 7.09 5.918c1.6-.126 3.115 1.08 3.845 1.08.73 0 2.645-1.333 4.463-1.134a5.59 5.59 0 0 1 4.383 2.39c-3.873 2.132-3.253 7.699.88 9.037Z"/>
             </svg>
-            ورود با اپل
+            {loading ? 'در حال ورود...' : 'ورود با اپل'}
           </button>
         </div>
 
