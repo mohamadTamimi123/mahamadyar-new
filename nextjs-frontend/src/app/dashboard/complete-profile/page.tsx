@@ -45,6 +45,9 @@ export default function CompleteProfilePage() {
   const [croppedImageUrl, setCroppedImageUrl] = useState('');
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  
+  // Tab state
+  const [activeTab, setActiveTab] = useState('photo');
 
   useEffect(() => {
     if (personId) {
@@ -265,10 +268,38 @@ export default function CompleteProfilePage() {
         </div>
       )}
 
-      <form id="profile-form" onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
+      {/* Tabs Navigation */}
+      <div className="mb-6">
+        <div className="border-b border-gray-200">
+          <nav className="-mb-px flex space-x-8">
+            {[
+              { id: 'photo', name: 'عکس پروفایل', icon: '📷' },
+              { id: 'basic', name: 'اطلاعات پایه', icon: '👤' },
+              { id: 'spouse', name: 'اطلاعات همسر', icon: '💑' },
+              { id: 'death', name: 'اطلاعات وفات', icon: '🕊️' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === tab.id
+                    ? 'border-indigo-500 text-indigo-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                <span className="ml-2">{tab.icon}</span>
+                {tab.name}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
 
- {/* Profile Photo */}
-    <div className="bg-white rounded-xl border p-6">
+      <form id="profile-form" onSubmit={handleSubmit} className="w-full">
+
+        {/* Profile Photo Tab */}
+        {activeTab === 'photo' && (
+          <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">عکس پروفایل</h2>
           <div className="space-y-4">
             {/* File Upload */}
@@ -472,11 +503,11 @@ export default function CompleteProfilePage() {
 
           </div>
         </div>
+        )}
 
-
-
-        {/* Basic Information */}
-        <div className="bg-white rounded-xl border p-6">
+        {/* Basic Information Tab */}
+        {activeTab === 'basic' && (
+          <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">اطلاعات پایه</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -520,10 +551,11 @@ export default function CompleteProfilePage() {
             </div>
           </div>
         </div>
+        )}
 
-       
-        {/* Spouse Information */}
-        <div className="bg-white rounded-xl border p-6">
+        {/* Spouse Information Tab */}
+        {activeTab === 'spouse' && (
+          <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">اطلاعات همسر</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -548,9 +580,11 @@ export default function CompleteProfilePage() {
             </div>
           </div>
         </div>
+        )}
 
-        {/* Death Information */}
-        <div className="bg-white rounded-xl border p-6">
+        {/* Death Information Tab */}
+        {activeTab === 'death' && (
+          <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">اطلاعات وفات</h2>
           <div className="space-y-4">
             <div className="flex items-center">
@@ -578,6 +612,7 @@ export default function CompleteProfilePage() {
             )}
           </div>
         </div>
+        )}
 
       </form>
 
