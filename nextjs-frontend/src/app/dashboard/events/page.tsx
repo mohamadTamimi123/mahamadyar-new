@@ -12,6 +12,20 @@ interface Event {
   date: string;
   location?: string;
   description?: string;
+  requires_approval: boolean;
+  is_approved: boolean;
+  is_auto_generated: boolean;
+  related_person_id?: number;
+  requestedByUser?: {
+    name: string;
+    last_name?: string;
+  };
+  approvedByUser?: {
+    name: string;
+    last_name?: string;
+  };
+  approval_notes?: string;
+  approved_at?: string;
   group?: {
     id: number;
     name: string;
@@ -29,11 +43,13 @@ interface Group {
 export default function EventsPage() {
   const router = useRouter();
   const [events, setEvents] = useState<Event[]>([]);
+  const [todayEvents, setTodayEvents] = useState<Event[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openAdd, setOpenAdd] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
+  const [user, setUser] = useState<any>(null);
   const [form, setForm] = useState({
     type: 'meeting',
     title: '',
@@ -43,7 +59,12 @@ export default function EventsPage() {
   });
 
   useEffect(() => {
+    const userStr = localStorage.getItem('app_user');
+    if (userStr) {
+      setUser(JSON.parse(userStr));
+    }
     loadEvents();
+    loadTodayEvents();
     loadGroups();
   }, []);
 
@@ -76,6 +97,27 @@ export default function EventsPage() {
       setError(err.message || 'خطا در بارگیری رویدادها');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadTodayEvents = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${apiBase}/events/today`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setTodayEvents(data);
+      }
+    } catch (err) {
+      console.error('Error loading today events:', err);
     }
   };
 
@@ -152,6 +194,22 @@ export default function EventsPage() {
 
   const getEventTypeIcon = (type: string) => {
     switch (type) {
+      case 'birthday':
+        return (
+          <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+            <svg className="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0A3.53 3.53 0 003 15.546V12a9 9 0 0118 0v3.546z" />
+            </svg>
+          </div>
+        );
+      case 'death_anniversary':
+        return (
+          <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+            <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        );
       case 'wedding':
         return (
           <div className="w-8 h-8 bg-pink-100 rounded-full flex items-center justify-center">
@@ -197,12 +255,24 @@ export default function EventsPage() {
 
   const getEventTypeLabel = (type: string) => {
     switch (type) {
+      case 'birthday': return 'تولد';
+      case 'death_anniversary': return 'سالگرد وفات';
       case 'wedding': return 'عروسی';
       case 'funeral': return 'ختم';
       case 'quran': return 'قرآن';
       case 'meeting': return 'جلسه';
       default: return 'سایر';
     }
+  };
+
+  const getApprovalStatus = (event: Event) => {
+    if (!event.requires_approval) {
+      return { label: 'تایید شده', color: 'bg-green-100 text-green-800' };
+    }
+    if (event.is_approved) {
+      return { label: 'تایید شده', color: 'bg-green-100 text-green-800' };
+    }
+    return { label: 'در انتظار تایید', color: 'bg-yellow-100 text-yellow-800' };
   };
 
   const formatDate = (dateString: string) => {
@@ -253,6 +323,71 @@ export default function EventsPage() {
         </div>
       )}
 
+      {/* Today Events Section */}
+      {todayEvents.length > 0 && (
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-4">رویدادهای امروز</h2>
+          <div className="grid grid-cols-1 gap-4">
+            {todayEvents.map((event) => {
+              const approvalStatus = getApprovalStatus(event);
+              return (
+                <div key={event.id} className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200 p-6">
+                  <div className="flex items-start space-x-4">
+                    {getEventTypeIcon(event.type)}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
+                        <div className="flex items-center space-x-2">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${approvalStatus.color}`}>
+                            {approvalStatus.label}
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                            {getEventTypeLabel(event.type)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="space-y-2 text-sm text-gray-600">
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                          <span>{formatDate(event.date)}</span>
+                        </div>
+                        {event.location && (
+                          <div className="flex items-center space-x-2">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>{event.location}</span>
+                          </div>
+                        )}
+                        {event.is_auto_generated && (
+                          <div className="flex items-center space-x-2">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span>رویداد خودکار</span>
+                          </div>
+                        )}
+                      </div>
+                      {event.description && (
+                        <p className="mt-3 text-sm text-gray-700">{event.description}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* All Events Section */}
+      <div className="mb-6">
+        <h2 className="text-lg font-semibold mb-4">همه رویدادها</h2>
+      </div>
+
       {events.length === 0 ? (
         <div className="text-center py-12">
           <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
@@ -271,49 +406,73 @@ export default function EventsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {events.map((event) => (
-            <div key={event.id} className="bg-white rounded-xl border p-6 hover:shadow-md transition-shadow">
-              <div className="flex items-start space-x-4">
-                {getEventTypeIcon(event.type)}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                      {getEventTypeLabel(event.type)}
-                    </span>
-                  </div>
-                  <div className="space-y-2 text-sm text-gray-600">
-                    <div className="flex items-center space-x-2">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <span>{formatDate(event.date)}</span>
+          {events.map((event) => {
+            const approvalStatus = getApprovalStatus(event);
+            return (
+              <div key={event.id} className="bg-white rounded-xl border p-6 hover:shadow-md transition-shadow">
+                <div className="flex items-start space-x-4">
+                  {getEventTypeIcon(event.type)}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900">{event.title}</h3>
+                      <div className="flex items-center space-x-2">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${approvalStatus.color}`}>
+                          {approvalStatus.label}
+                        </span>
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                          {getEventTypeLabel(event.type)}
+                        </span>
+                      </div>
                     </div>
-                    {event.location && (
+                    <div className="space-y-2 text-sm text-gray-600">
                       <div className="flex items-center space-x-2">
                         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span>{event.location}</span>
+                        <span>{formatDate(event.date)}</span>
                       </div>
-                    )}
-                    {event.group && (
-                      <div className="flex items-center space-x-2">
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                        </svg>
-                        <span>{event.group.name}</span>
-                      </div>
+                      {event.location && (
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          <span>{event.location}</span>
+                        </div>
+                      )}
+                      {event.group && (
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                          </svg>
+                          <span>{event.group.name}</span>
+                        </div>
+                      )}
+                      {event.is_auto_generated && (
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                          </svg>
+                          <span>رویداد خودکار</span>
+                        </div>
+                      )}
+                      {event.requestedByUser && (
+                        <div className="flex items-center space-x-2">
+                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          <span>درخواست شده توسط: {event.requestedByUser.name} {event.requestedByUser.last_name || ''}</span>
+                        </div>
+                      )}
+                    </div>
+                    {event.description && (
+                      <p className="mt-3 text-sm text-gray-700">{event.description}</p>
                     )}
                   </div>
-                  {event.description && (
-                    <p className="mt-3 text-sm text-gray-700">{event.description}</p>
-                  )}
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

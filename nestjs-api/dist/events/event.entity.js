@@ -12,6 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Event = void 0;
 const typeorm_1 = require("typeorm");
 const group_entity_1 = require("../groups/group.entity");
+const user_entity_1 = require("../user/user.entity");
 let Event = class Event {
     id;
     group_id;
@@ -21,6 +22,16 @@ let Event = class Event {
     date;
     location;
     description;
+    requires_approval;
+    is_approved;
+    requested_by_user_id;
+    requestedByUser;
+    approved_by_user_id;
+    approvedByUser;
+    approval_notes;
+    approved_at;
+    is_auto_generated;
+    related_person_id;
     createdAt;
     updatedAt;
 };
@@ -58,6 +69,48 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Event.prototype, "description", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], Event.prototype, "requires_approval", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: true }),
+    __metadata("design:type", Boolean)
+], Event.prototype, "is_approved", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], Event.prototype, "requested_by_user_id", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'requested_by_user_id' }),
+    __metadata("design:type", user_entity_1.User)
+], Event.prototype, "requestedByUser", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], Event.prototype, "approved_by_user_id", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'approved_by_user_id' }),
+    __metadata("design:type", user_entity_1.User)
+], Event.prototype, "approvedByUser", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
+    __metadata("design:type", Object)
+], Event.prototype, "approval_notes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], Event.prototype, "approved_at", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], Event.prototype, "is_auto_generated", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', nullable: true }),
+    __metadata("design:type", Object)
+], Event.prototype, "related_person_id", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

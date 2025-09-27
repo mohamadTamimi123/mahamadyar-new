@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.EventsController = void 0;
 const common_1 = require("@nestjs/common");
 const events_service_1 = require("./events.service");
+const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 let EventsController = class EventsController {
     events;
     constructor(events) {
@@ -23,18 +24,48 @@ let EventsController = class EventsController {
     async list(group_id) {
         return this.events.list(group_id ? +group_id : undefined);
     }
-    async create(body) {
+    async getTodayEvents() {
+        return this.events.getTodayEvents();
+    }
+    async getPendingApprovals(req) {
+        const user = req.user;
+        if (!(user.role === 'admin' || user.role === 'branch_manager')) {
+            throw new common_1.ForbiddenException('Only admins and branch managers can view pending approvals');
+        }
+        return this.events.getPendingApprovals();
+    }
+    async generateBirthdayAndDeathEvents(req) {
+        const user = req.user;
+        if (!(user.role === 'admin' || user.role === 'branch_manager')) {
+            throw new common_1.ForbiddenException('Only admins and branch managers can generate events');
+        }
+        await this.events.generateBirthdayAndDeathEvents();
+        return { message: 'Birthday and death events generated successfully' };
+    }
+    async create(body, req) {
+        const user = req.user;
+        const canCreateDirectly = user.role === 'admin' || user.role === 'branch_manager';
         const payload = {
             group_id: body.group_id ?? null,
             type: body.type,
             title: body.title,
             date: new Date(body.date),
+            requires_approval: !canCreateDirectly,
+            is_approved: canCreateDirectly,
+            requested_by_user_id: user.id,
         };
         if (body.location)
             payload.location = body.location;
         if (body.description)
             payload.description = body.description;
         return this.events.create(payload);
+    }
+    async approveEvent(id, body, req) {
+        const user = req.user;
+        if (!(user.role === 'admin' || user.role === 'branch_manager')) {
+            throw new common_1.ForbiddenException('Only admins and branch managers can approve events');
+        }
+        return this.events.approveEvent(id, user.id, body.approved, body.notes);
     }
 };
 exports.EventsController = EventsController;
@@ -46,12 +77,46 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], EventsController.prototype, "list", null);
 __decorate([
-    (0, common_1.Post)(),
-    __param(0, (0, common_1.Body)()),
+    (0, common_1.Get)('today'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], EventsController.prototype, "getTodayEvents", null);
+__decorate([
+    (0, common_1.Get)('pending-approvals'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Request)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
+], EventsController.prototype, "getPendingApprovals", null);
+__decorate([
+    (0, common_1.Post)('generate-birthday-death'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EventsController.prototype, "generateBirthdayAndDeathEvents", null);
+__decorate([
+    (0, common_1.Post)(),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
 ], EventsController.prototype, "create", null);
+__decorate([
+    (0, common_1.Put)(':id/approve'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object, Object]),
+    __metadata("design:returntype", Promise)
+], EventsController.prototype, "approveEvent", null);
 exports.EventsController = EventsController = __decorate([
     (0, common_1.Controller)('events'),
     __metadata("design:paramtypes", [events_service_1.EventsService])
