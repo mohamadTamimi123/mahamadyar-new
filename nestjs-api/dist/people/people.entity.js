@@ -27,6 +27,8 @@ let People = class People {
     current_location;
     profile_photo;
     profile_completed;
+    is_deceased;
+    death_date;
     family_branch_id;
     country;
     city;
@@ -89,6 +91,14 @@ __decorate([
     (0, typeorm_1.Column)({ default: false }),
     __metadata("design:type", Boolean)
 ], People.prototype, "profile_completed", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], People.prototype, "is_deceased", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", Date)
+], People.prototype, "death_date", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", Object)

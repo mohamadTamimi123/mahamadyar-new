@@ -151,6 +151,60 @@ let PeopleService = class PeopleService {
         }
         return this.getFamilyTree(user.people.id);
     }
+    async completeProfile(id, updateData) {
+        const person = await this.peopleRepository.findOne({
+            where: { id },
+            relations: ['spouse']
+        });
+        if (!person) {
+            throw new Error('شخص یافت نشد');
+        }
+        if (updateData.birth_date) {
+            person.birth_date = new Date(updateData.birth_date);
+        }
+        if (updateData.birth_place !== undefined) {
+            person.birth_place = updateData.birth_place;
+        }
+        if (updateData.job !== undefined) {
+            person.job = updateData.job;
+        }
+        if (updateData.current_location !== undefined) {
+            person.current_location = updateData.current_location;
+        }
+        if (updateData.profile_photo !== undefined) {
+            person.profile_photo = updateData.profile_photo;
+        }
+        if (updateData.is_deceased !== undefined) {
+            person.is_deceased = updateData.is_deceased;
+        }
+        if (updateData.death_date) {
+            person.death_date = new Date(updateData.death_date);
+        }
+        if (updateData.spouse_name || updateData.spouse_last_name) {
+            if (person.spouse) {
+                if (updateData.spouse_name) {
+                    person.spouse.name = updateData.spouse_name;
+                }
+                if (updateData.spouse_last_name) {
+                    person.spouse.last_name = updateData.spouse_last_name;
+                }
+                await this.peopleRepository.save(person.spouse);
+            }
+            else {
+                const spouse = this.peopleRepository.create({
+                    name: updateData.spouse_name || '',
+                    last_name: updateData.spouse_last_name || '',
+                    profile_completed: false
+                });
+                const savedSpouse = await this.peopleRepository.save(spouse);
+                person.spouse_id = savedSpouse.id;
+            }
+        }
+        person.profile_completed = true;
+        const savedPerson = await this.peopleRepository.save(person);
+        await this.activityLogService.logActivity(savedPerson.id, 'PROFILE_COMPLETED', `پروفایل ${savedPerson.name} تکمیل شد`, { profile_completed: true });
+        return savedPerson;
+    }
     async getFamilyTree(personId) {
         const allPeople = await this.peopleRepository.find({
             relations: ['father', 'spouse', 'children', 'familyBranch', 'user'],

@@ -41,6 +41,12 @@ export class People {
   @Column({ default: false })
   profile_completed: boolean;
 
+  @Column({ default: false })
+  is_deceased: boolean;
+
+  @Column({ nullable: true })
+  death_date: Date;
+
   @Column({ nullable: true })
   family_branch_id: number | null;
 

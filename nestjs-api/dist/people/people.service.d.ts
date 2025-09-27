@@ -30,11 +30,4 @@ export declare class PeopleService {
         name: string;
         last_name: string;
     }, ipAddress?: string, userAgent?: string): Promise<People>;
-    completeProfile(personId: number, profileData: {
-        birth_date?: Date;
-        birth_place?: string;
-        job?: string;
-        current_location?: string;
-        profile_photo?: string;
-    }, ipAddress?: string, userAgent?: string): Promise<People>;
 }

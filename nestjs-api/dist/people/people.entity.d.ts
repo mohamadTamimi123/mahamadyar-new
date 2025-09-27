@@ -14,6 +14,8 @@ export declare class People {
     current_location: string;
     profile_photo: string;
     profile_completed: boolean;
+    is_deceased: boolean;
+    death_date: Date;
     family_branch_id: number | null;
     country: string;
     city: string;

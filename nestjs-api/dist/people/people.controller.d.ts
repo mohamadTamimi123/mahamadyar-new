@@ -22,11 +22,4 @@ export declare class PeopleController {
         name: string;
         last_name: string;
     }, req: any): Promise<People>;
-    completeProfile(id: number, profileData: {
-        birth_date?: string;
-        birth_place?: string;
-        job?: string;
-        current_location?: string;
-        profile_photo?: string;
-    }, req: any): Promise<People>;
 }

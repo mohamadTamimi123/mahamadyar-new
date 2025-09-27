@@ -58,6 +58,9 @@ let PeopleController = class PeopleController {
     async getUserFamily(userId) {
         return this.peopleService.getUserFamily(userId);
     }
+    async completeProfile(id, updateData) {
+        return this.peopleService.completeProfile(id, updateData);
+    }
     async create(peopleData, req) {
         const ipAddress = req.ip || req.connection.remoteAddress;
         const userAgent = req.headers['user-agent'];
@@ -134,6 +137,14 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], PeopleController.prototype, "getUserFamily", null);
+__decorate([
+    (0, common_1.Put)(':id/complete-profile'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:returntype", Promise)
+], PeopleController.prototype, "completeProfile", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Body)()),

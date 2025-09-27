@@ -56,6 +56,24 @@ export class PeopleController {
     return this.peopleService.getUserFamily(userId);
   }
 
+  @Put(':id/complete-profile')
+  async completeProfile(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateData: {
+      birth_date?: string;
+      birth_place?: string;
+      job?: string;
+      current_location?: string;
+      profile_photo?: string;
+      spouse_name?: string;
+      spouse_last_name?: string;
+      is_deceased?: boolean;
+      death_date?: string;
+    }
+  ): Promise<People> {
+    return this.peopleService.completeProfile(id, updateData);
+  }
+
   @Post()
   async create(@Body() peopleData: Partial<People>, @Req() req: any): Promise<People> {
     // Get IP address and user agent

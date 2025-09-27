@@ -377,6 +377,7 @@ export default function FamilyPage() {
                         <div className="flex items-center space-x-2">
                           {!member.user && (
                             <button 
+                              onClick={() => window.open(`/dashboard/complete-profile?id=${member.id}`, '_blank')}
                               className="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"
                               title="تکمیل پروفایل"
                             >
