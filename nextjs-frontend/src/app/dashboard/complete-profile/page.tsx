@@ -397,8 +397,8 @@ export default function CompleteProfilePage() {
               </div>
             )}
 
-            {/* Manual URL Input */}
-            <div>
+            {/* Manual URL Input - Hidden */}
+            <div style={{ display: 'none' }}>
               <label className="block text-sm font-medium text-gray-700 mb-1">یا آدرس عکس</label>
               <input
                 type="url"
