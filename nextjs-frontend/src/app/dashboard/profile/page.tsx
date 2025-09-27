@@ -86,8 +86,9 @@ export default function ProfilePage() {
         }
       });
 
+      let userProfile = null;
       if (response.ok) {
-        const userProfile = await response.json();
+        userProfile = await response.json();
         setUser(userProfile);
       }
 
