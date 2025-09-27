@@ -16,6 +16,12 @@ export class User {
   @Column()
   name: string;
 
+  @Column({ nullable: true })
+  last_name: string;
+
+  @Column({ nullable: true })
+  father_name: string;
+
   @Column()
   password: string;
 

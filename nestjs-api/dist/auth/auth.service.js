@@ -63,7 +63,7 @@ let AuthService = class AuthService {
         this.jwtService = jwtService;
     }
     async register(registerDto) {
-        const { email, name, password, phone, registrationCode, country, city } = registerDto;
+        const { email, name, last_name, father_name, password, phone, registrationCode, country, city } = registerDto;
         const people = await this.peopleRepository.findOne({
             where: { registration_code: registrationCode }
         });
@@ -84,6 +84,8 @@ let AuthService = class AuthService {
         const user = this.userRepository.create({
             email,
             name,
+            last_name,
+            father_name,
             password: hashedPassword,
             phone,
             people_id: people.id,

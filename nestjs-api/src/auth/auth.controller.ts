@@ -96,10 +96,7 @@ export class AuthController {
   @Post('complete-registration')
   async completeRegistration(@Body() body: { 
     sessionId: string; 
-    email: string; 
-    password: string;
-    country?: string;
-    city?: string;
+    otp: string;
   }) {
     const session = this.otpService.getSession(body.sessionId);
     
@@ -107,18 +104,23 @@ export class AuthController {
       return { success: false, message: 'جلسه منقضی شده است' };
     }
 
-    // Update session with email
-    this.otpService.updateSession(body.sessionId, { email: body.email });
+    // Verify OTP
+    const isValidOtp = this.otpService.verifyOtp(body.sessionId, body.otp);
+    if (!isValidOtp) {
+      return { success: false, message: 'کد تایید نامعتبر است' };
+    }
 
-    // Complete registration
+    // Complete registration using session data
     const registerDto: RegisterDto = {
-      email: body.email,
+      email: session.email || '',
       name: session.name || '',
-      password: body.password,
+      last_name: session.last_name || '',
+      father_name: session.father_name || '',
+      password: session.password || '',
       phone: session.phone,
       registrationCode: session.registrationCode,
-      country: body.country,
-      city: body.city,
+      country: session.country,
+      city: session.city,
     };
 
     const result = await this.authService.register(registerDto);

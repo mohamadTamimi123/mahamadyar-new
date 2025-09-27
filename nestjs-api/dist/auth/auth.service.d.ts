@@ -5,6 +5,8 @@ import { People } from '../people/people.entity';
 export interface RegisterDto {
     email: string;
     name: string;
+    last_name?: string;
+    father_name?: string;
     password: string;
     phone?: string;
     registrationCode: string;

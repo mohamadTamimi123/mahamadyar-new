@@ -57,10 +57,7 @@ export declare class AuthController {
     }>;
     completeRegistration(body: {
         sessionId: string;
-        email: string;
-        password: string;
-        country?: string;
-        city?: string;
+        otp: string;
     }): Promise<{
         user: import("../user/user.entity").User;
         token: string;

@@ -9,6 +9,8 @@ import { People } from '../people/people.entity';
 export interface RegisterDto {
   email: string;
   name: string;
+  last_name?: string;
+  father_name?: string;
   password: string;
   phone?: string;
   registrationCode: string;
@@ -32,7 +34,7 @@ export class AuthService {
   ) {}
 
   async register(registerDto: RegisterDto): Promise<{ user: User; token: string }> {
-    const { email, name, password, phone, registrationCode, country, city } = registerDto;
+    const { email, name, last_name, father_name, password, phone, registrationCode, country, city } = registerDto;
 
     // Validate registration code
     const people = await this.peopleRepository.findOne({ 
@@ -65,6 +67,8 @@ export class AuthService {
     const user = this.userRepository.create({
       email,
       name,
+      last_name,
+      father_name,
       password: hashedPassword,
       phone,
       people_id: people.id,

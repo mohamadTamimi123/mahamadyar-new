@@ -6,6 +6,8 @@ export declare class User {
     id: number;
     email: string;
     name: string;
+    last_name: string;
+    father_name: string;
     password: string;
     phone: string;
     people_id: number;
