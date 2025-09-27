@@ -73,6 +73,8 @@ export default function FamilyPage() {
   const loadAllPeople = async () => {
     try {
       const token = localStorage.getItem('token');
+      console.log('Loading all people with token:', token ? 'exists' : 'missing');
+      
       const response = await fetch(`${apiBase}/people`, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -80,12 +82,15 @@ export default function FamilyPage() {
         }
       });
       
+      console.log('People API response status:', response.status);
+      
       if (response.ok) {
         const data = await response.json();
-        console.log('All people loaded:', data);
+        console.log('All people loaded:', data.length, 'people');
         setAllPeople(data);
       } else {
-        console.error('Failed to load people:', response.status);
+        const errorText = await response.text();
+        console.error('Failed to load people:', response.status, errorText);
       }
     } catch (error) {
       console.error('Error loading all people:', error);
@@ -428,7 +433,9 @@ export default function FamilyPage() {
                     <button
                       type="button"
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
+                        console.log('Father dropdown clicked, current state:', showFatherDropdown);
                         setShowFatherDropdown(!showFatherDropdown);
                       }}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
