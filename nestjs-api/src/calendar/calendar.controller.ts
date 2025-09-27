@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, UseGuards, Request, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, UseGuards, Request, Param, Delete, Put, Res } from '@nestjs/common';
 import { CalendarService } from './calendar.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UserService } from '../user/user.service';
@@ -31,6 +31,20 @@ export class CalendarController {
     await this.userService.update(req.user.id, { calendar_tokens: tokens });
     
     return { success: true, tokens };
+  }
+
+  @Get('auth/callback')
+  async handleCallback(@Query('code') code: string, @Query('error') error: string, @Res() res): Promise<void> {
+    if (error) {
+      return res.redirect(`${process.env.FRONTEND_URL}/dashboard/calendar?error=${encodeURIComponent('خطا در احراز هویت Google Calendar')}`);
+    }
+
+    if (!code) {
+      return res.redirect(`${process.env.FRONTEND_URL}/dashboard/calendar?error=${encodeURIComponent('کد احراز هویت دریافت نشد')}`);
+    }
+
+    // Redirect to frontend with the code
+    return res.redirect(`${process.env.FRONTEND_URL}/calendar/callback?code=${code}`);
   }
 
   @Get('calendars')
