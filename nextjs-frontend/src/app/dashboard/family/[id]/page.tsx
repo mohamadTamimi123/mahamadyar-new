@@ -206,26 +206,7 @@ export default function FamilyMemberProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="px-6 py-4">
-          <button
-            onClick={() => router.push('/dashboard/family')}
-            className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center ml-3">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-            </div>
-            <span className="font-medium">بازگشت به خانواده</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="p-6">
-        
+    <div className="p-6">
         {/* Profile Header Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-6">
           <div className="flex items-start space-x-6">
@@ -307,7 +288,6 @@ export default function FamilyMemberProfile() {
             </div>
           </div>
         </div>
-      </div>
 
         {/* Tabs */}
         <div className="mb-6">
@@ -590,7 +570,6 @@ export default function FamilyMemberProfile() {
             </div>
           )}
         </div>
-      </div>
     </div>
   );
 }
