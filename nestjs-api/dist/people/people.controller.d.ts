@@ -33,4 +33,8 @@ export declare class PeopleController {
         name: string;
         last_name: string;
     }, req: any): Promise<People>;
+    uploadPhoto(id: number, file: Express.Multer.File, body: {
+        caption?: string;
+    }): Promise<import("../photo/photo.entity").Photo>;
+    deletePhoto(id: number, photoId: number): Promise<void>;
 }

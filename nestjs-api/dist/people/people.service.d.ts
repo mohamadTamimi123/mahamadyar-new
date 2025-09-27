@@ -1,12 +1,14 @@
 import { Repository } from 'typeorm';
 import { People } from './people.entity';
 import { User } from '../user/user.entity';
+import { Photo } from '../photo/photo.entity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 export declare class PeopleService {
     private peopleRepository;
     private userRepository;
+    private photoRepository;
     private activityLogService;
-    constructor(peopleRepository: Repository<People>, userRepository: Repository<User>, activityLogService: ActivityLogService);
+    constructor(peopleRepository: Repository<People>, userRepository: Repository<User>, photoRepository: Repository<Photo>, activityLogService: ActivityLogService);
     findAll(): Promise<People[]>;
     findOne(id: number, withParam?: string): Promise<People | null>;
     create(peopleData: Partial<People>, ipAddress?: string, userAgent?: string): Promise<People>;
@@ -41,4 +43,6 @@ export declare class PeopleService {
         name: string;
         last_name: string;
     }, ipAddress?: string, userAgent?: string): Promise<People>;
+    addPhoto(personId: number, file: Express.Multer.File, caption?: string): Promise<Photo>;
+    removePhoto(personId: number, photoId: number): Promise<void>;
 }

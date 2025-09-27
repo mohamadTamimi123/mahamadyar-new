@@ -18,14 +18,17 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const people_entity_1 = require("./people.entity");
 const user_entity_1 = require("../user/user.entity");
+const photo_entity_1 = require("../photo/photo.entity");
 const activity_log_service_1 = require("../activity-log/activity-log.service");
 let PeopleService = class PeopleService {
     peopleRepository;
     userRepository;
+    photoRepository;
     activityLogService;
-    constructor(peopleRepository, userRepository, activityLogService) {
+    constructor(peopleRepository, userRepository, photoRepository, activityLogService) {
         this.peopleRepository = peopleRepository;
         this.userRepository = userRepository;
+        this.photoRepository = photoRepository;
         this.activityLogService = activityLogService;
     }
     async findAll() {
@@ -305,13 +308,42 @@ let PeopleService = class PeopleService {
         await this.activityLogService.logFamilyMemberAdded(personId, spouse, ipAddress, userAgent);
         return spouse;
     }
+    async addPhoto(personId, file, caption) {
+        const person = await this.findOne(personId);
+        if (!person) {
+            throw new common_1.NotFoundException(`Person with ID ${personId} not found`);
+        }
+        const photo = this.photoRepository.create({
+            people_id: personId,
+            url: `/uploads/${file.filename}`,
+            caption: caption || null,
+            filename: file.filename,
+            original_name: file.originalname,
+            mime_type: file.mimetype,
+            file_size: file.size,
+            file_path: file.path,
+            user_id: 1,
+        });
+        return this.photoRepository.save(photo);
+    }
+    async removePhoto(personId, photoId) {
+        const photo = await this.photoRepository.findOne({
+            where: { id: photoId, people_id: personId },
+        });
+        if (!photo) {
+            throw new common_1.NotFoundException(`Photo with ID ${photoId} not found for person ${personId}`);
+        }
+        await this.photoRepository.remove(photo);
+    }
 };
 exports.PeopleService = PeopleService;
 exports.PeopleService = PeopleService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(people_entity_1.People)),
     __param(1, (0, typeorm_1.InjectRepository)(user_entity_1.User)),
+    __param(2, (0, typeorm_1.InjectRepository)(photo_entity_1.Photo)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         activity_log_service_1.ActivityLogService])
 ], PeopleService);

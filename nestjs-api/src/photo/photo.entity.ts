@@ -25,6 +25,12 @@ export class Photo {
   @Column({ nullable: true })
   description: string;
 
+  @Column({ nullable: true })
+  caption: string;
+
+  @Column({ nullable: true })
+  url: string;
+
   @Column({ default: false })
   is_profile_picture: boolean;
 

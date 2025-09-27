@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { People } from './people.entity';
 import { User } from '../user/user.entity';
+import { Photo } from '../photo/photo.entity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 
 @Injectable()
@@ -12,6 +13,8 @@ export class PeopleService {
     private peopleRepository: Repository<People>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Photo)
+    private photoRepository: Repository<Photo>,
     private activityLogService: ActivityLogService,
   ) {}
 
@@ -429,6 +432,44 @@ export class PeopleService {
     );
 
     return spouse;
+  }
+
+  async addPhoto(
+    personId: number,
+    file: Express.Multer.File,
+    caption?: string,
+  ): Promise<Photo> {
+    const person = await this.findOne(personId);
+    if (!person) {
+      throw new NotFoundException(`Person with ID ${personId} not found`);
+    }
+
+    // For now, we'll store the file path. In production, you'd want to upload to cloud storage
+    const photo = this.photoRepository.create({
+      people_id: personId,
+      url: `/uploads/${file.filename}`,
+      caption: caption || null,
+      filename: file.filename,
+      original_name: file.originalname,
+      mime_type: file.mimetype,
+      file_size: file.size,
+      file_path: file.path,
+      user_id: 1, // You might want to get this from the authenticated user
+    });
+
+    return this.photoRepository.save(photo);
+  }
+
+  async removePhoto(personId: number, photoId: number): Promise<void> {
+    const photo = await this.photoRepository.findOne({
+      where: { id: photoId, people_id: personId },
+    });
+
+    if (!photo) {
+      throw new NotFoundException(`Photo with ID ${photoId} not found for person ${personId}`);
+    }
+
+    await this.photoRepository.remove(photo);
   }
 
 }

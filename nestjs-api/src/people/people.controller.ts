@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, ParseIntPipe, NotFoundException, Query, Req } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, ParseIntPipe, NotFoundException, Query, Req, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { PeopleService } from './people.service';
 import { People } from './people.entity';
 
@@ -107,6 +108,28 @@ export class PeopleController {
     const userAgent = req.headers['user-agent'];
     
     return this.peopleService.addSpouse(id, spouseData, ipAddress, userAgent);
+  }
+
+  @Post(':id/photos')
+  @UseInterceptors(FileInterceptor('photo'))
+  async uploadPhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() body: { caption?: string },
+  ) {
+    if (!file) {
+      throw new NotFoundException('No file uploaded');
+    }
+    
+    return this.peopleService.addPhoto(id, file, body.caption);
+  }
+
+  @Delete(':id/photos/:photoId')
+  async deletePhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('photoId', ParseIntPipe) photoId: number,
+  ): Promise<void> {
+    return this.peopleService.removePhoto(id, photoId);
   }
 
 }

@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PeopleController = void 0;
 const common_1 = require("@nestjs/common");
+const platform_express_1 = require("@nestjs/platform-express");
 const people_service_1 = require("./people.service");
 let PeopleController = class PeopleController {
     peopleService;
@@ -76,6 +77,15 @@ let PeopleController = class PeopleController {
         const ipAddress = req.ip || req.connection.remoteAddress;
         const userAgent = req.headers['user-agent'];
         return this.peopleService.addSpouse(id, spouseData, ipAddress, userAgent);
+    }
+    async uploadPhoto(id, file, body) {
+        if (!file) {
+            throw new common_1.NotFoundException('No file uploaded');
+        }
+        return this.peopleService.addPhoto(id, file, body.caption);
+    }
+    async deletePhoto(id, photoId) {
+        return this.peopleService.removePhoto(id, photoId);
     }
 };
 exports.PeopleController = PeopleController;
@@ -169,6 +179,24 @@ __decorate([
     __metadata("design:paramtypes", [Number, Object, Object]),
     __metadata("design:returntype", Promise)
 ], PeopleController.prototype, "addSpouse", null);
+__decorate([
+    (0, common_1.Post)(':id/photos'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('photo')),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.UploadedFile)()),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PeopleController.prototype, "uploadPhoto", null);
+__decorate([
+    (0, common_1.Delete)(':id/photos/:photoId'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Param)('photoId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", Promise)
+], PeopleController.prototype, "deletePhoto", null);
 exports.PeopleController = PeopleController = __decorate([
     (0, common_1.Controller)('people'),
     __metadata("design:paramtypes", [people_service_1.PeopleService])

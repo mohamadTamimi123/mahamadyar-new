@@ -8,6 +8,8 @@ export declare class Photo {
     file_size: number;
     file_path: string;
     description: string;
+    caption: string;
+    url: string;
     is_profile_picture: boolean;
     is_active: boolean;
     user_id: number;

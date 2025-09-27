@@ -21,6 +21,8 @@ let Photo = class Photo {
     file_size;
     file_path;
     description;
+    caption;
+    url;
     is_profile_picture;
     is_active;
     user_id;
@@ -59,6 +61,14 @@ __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
 ], Photo.prototype, "description", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], Photo.prototype, "caption", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], Photo.prototype, "url", void 0);
 __decorate([
     (0, typeorm_1.Column)({ default: false }),
     __metadata("design:type", Boolean)
