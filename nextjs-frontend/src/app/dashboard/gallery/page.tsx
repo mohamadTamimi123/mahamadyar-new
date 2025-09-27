@@ -195,17 +195,17 @@ export default function GalleryPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 p-6 text-white">
+      <div className="bg-white rounded-2xl p-6 border border-gray-100">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="mb-2 text-2xl font-bold">گالری عکس‌ها</h1>
-            <p className="text-purple-100">مدیریت و مشاهده عکس‌های شخصی</p>
+            <h1 className="text-2xl font-semibold text-gray-900">گالری عکس‌ها</h1>
+            <p className="text-gray-500 mt-1">مدیریت و مشاهده عکس‌های شخصی</p>
           </div>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex items-center gap-2 rounded-lg bg-white/20 px-4 py-2 text-white hover:bg-white/30 transition-colors"
+            className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-xl hover:bg-gray-800 transition-colors"
           >
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
             آپلود عکس
@@ -214,33 +214,33 @@ export default function GalleryPage() {
       </div>
 
       {/* View Mode Tabs */}
-      <div className="flex gap-2">
+      <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
         <button
           onClick={() => setViewMode('all')}
-          className={`px-4 py-2 rounded-lg transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             viewMode === 'all' 
-              ? 'bg-purple-600 text-white' 
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-white text-gray-900 shadow-sm' 
+              : 'text-gray-600 hover:text-gray-900'
           }`}
         >
-          همه عکس‌ها ({photos.length})
+          همه ({photos.length})
         </button>
         <button
           onClick={() => setViewMode('public')}
-          className={`px-4 py-2 rounded-lg transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             viewMode === 'public' 
-              ? 'bg-purple-600 text-white' 
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-white text-gray-900 shadow-sm' 
+              : 'text-gray-600 hover:text-gray-900'
           }`}
         >
           عمومی ({photos.filter(p => p.is_public).length})
         </button>
         <button
           onClick={() => setViewMode('private')}
-          className={`px-4 py-2 rounded-lg transition-colors ${
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             viewMode === 'private' 
-              ? 'bg-purple-600 text-white' 
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-white text-gray-900 shadow-sm' 
+              : 'text-gray-600 hover:text-gray-900'
           }`}
         >
           خصوصی ({photos.filter(p => !p.is_public).length})
@@ -250,16 +250,16 @@ export default function GalleryPage() {
       {/* Loading State */}
       {loading && (
         <div className="flex justify-center items-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+          <div className="animate-spin rounded-full h-6 w-6 border-2 border-gray-300 border-t-gray-900"></div>
         </div>
       )}
 
       {/* Photos Grid */}
       {!loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {filteredPhotos.map((photo) => (
-            <div key={photo.id} className="bg-white rounded-xl shadow-sm border overflow-hidden">
-              <div className="aspect-square bg-gray-100 relative">
+            <div key={photo.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow">
+              <div className="aspect-square bg-gray-50 relative group">
                 <img
                   src={`${apiBase}/photos/file/${photo.id}`}
                   alt={photo.description || photo.original_name}
@@ -270,41 +270,38 @@ export default function GalleryPage() {
                   }}
                 />
                 {photo.is_profile_picture && (
-                  <div className="absolute top-2 left-2 bg-blue-500 text-white px-2 py-1 rounded text-xs">
-                    عکس پروفایل
+                  <div className="absolute top-3 left-3 bg-gray-900 text-white px-2 py-1 rounded-lg text-xs font-medium">
+                    پروفایل
                   </div>
                 )}
-                <div className="absolute top-2 right-2">
-                  <div className={`w-3 h-3 rounded-full ${photo.is_public ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                <div className="absolute top-3 right-3">
+                  <div className={`w-2 h-2 rounded-full ${photo.is_public ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                </div>
+                {/* Action buttons overlay */}
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => togglePublic(photo.id, photo.is_public)}
+                      className="bg-white text-gray-900 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition-colors"
+                    >
+                      {photo.is_public ? 'خصوصی' : 'عمومی'}
+                    </button>
+                    <button
+                      onClick={() => deletePhoto(photo.id)}
+                      className="bg-red-500 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors"
+                    >
+                      حذف
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="p-4">
-                <h3 className="font-medium text-gray-900 truncate">
+                <h3 className="font-medium text-gray-900 truncate text-sm">
                   {photo.description || photo.original_name}
                 </h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  {formatFileSize(photo.file_size)}
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  {formatDate(photo.created_at)}
-                </p>
-                <div className="flex gap-2 mt-3">
-                  <button
-                    onClick={() => togglePublic(photo.id, photo.is_public)}
-                    className={`text-xs px-2 py-1 rounded ${
-                      photo.is_public 
-                        ? 'bg-red-100 text-red-700 hover:bg-red-200' 
-                        : 'bg-green-100 text-green-700 hover:bg-green-200'
-                    }`}
-                  >
-                    {photo.is_public ? 'خصوصی کن' : 'عمومی کن'}
-                  </button>
-                  <button
-                    onClick={() => deletePhoto(photo.id)}
-                    className="text-xs px-2 py-1 rounded bg-red-100 text-red-700 hover:bg-red-200"
-                  >
-                    حذف
-                  </button>
+                <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
+                  <span>{formatFileSize(photo.file_size)}</span>
+                  <span>{formatDate(photo.created_at)}</span>
                 </div>
               </div>
             </div>
@@ -314,12 +311,14 @@ export default function GalleryPage() {
 
       {/* Empty State */}
       {!loading && filteredPhotos.length === 0 && (
-        <div className="text-center py-12">
-          <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <h3 className="mt-2 text-sm font-medium text-gray-900">هیچ عکسی یافت نشد</h3>
-          <p className="mt-1 text-sm text-gray-500">
+        <div className="text-center py-16">
+          <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">هیچ عکسی یافت نشد</h3>
+          <p className="text-gray-500 mb-6">
             {viewMode === 'all' 
               ? 'هنوز هیچ عکسی آپلود نکرده‌اید' 
               : viewMode === 'public' 
@@ -327,27 +326,22 @@ export default function GalleryPage() {
                 : 'هیچ عکس خصوصی‌ای ندارید'
             }
           </p>
-          <div className="mt-6">
-            <button
-              onClick={() => setShowUploadModal(true)}
-              className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700"
-            >
-              <svg className="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-              </svg>
-              آپلود اولین عکس
-            </button>
-          </div>
+          <button
+            onClick={() => setShowUploadModal(true)}
+            className="bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors"
+          >
+            آپلود اولین عکس
+          </button>
         </div>
       )}
 
       {/* Upload Modal */}
       {showUploadModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4">
-            <h2 className="text-xl font-bold mb-4">آپلود عکس جدید</h2>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md mx-4">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">آپلود عکس جدید</h2>
             
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   انتخاب فایل
@@ -356,7 +350,7 @@ export default function GalleryPage() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                 />
               </div>
 
@@ -367,20 +361,21 @@ export default function GalleryPage() {
                 <textarea
                   value={uploadData.description}
                   onChange={(e) => setUploadData({...uploadData, description: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent resize-none"
                   rows={3}
+                  placeholder="توضیحات عکس..."
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
                     checked={uploadData.is_public}
                     onChange={(e) => setUploadData({...uploadData, is_public: e.target.checked})}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-gray-300 text-gray-900 focus:ring-gray-900"
                   />
-                  <span className="ml-2 text-sm text-gray-700">عکس عمومی (قابل مشاهده برای همه)</span>
+                  <span className="ml-3 text-sm text-gray-700">عکس عمومی (قابل مشاهده برای همه)</span>
                 </label>
 
                 <label className="flex items-center">
@@ -388,24 +383,24 @@ export default function GalleryPage() {
                     type="checkbox"
                     checked={uploadData.is_profile_picture}
                     onChange={(e) => setUploadData({...uploadData, is_profile_picture: e.target.checked})}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-gray-300 text-gray-900 focus:ring-gray-900"
                   />
-                  <span className="ml-2 text-sm text-gray-700">تنظیم به عنوان عکس پروفایل</span>
+                  <span className="ml-3 text-sm text-gray-700">تنظیم به عنوان عکس پروفایل</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-8">
               <button
                 onClick={() => setShowUploadModal(false)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 انصراف
               </button>
               <button
                 onClick={uploadPhoto}
                 disabled={uploading || !selectedFile}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                className="flex-1 px-4 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors"
               >
                 {uploading ? 'در حال آپلود...' : 'آپلود'}
               </button>
@@ -416,8 +411,8 @@ export default function GalleryPage() {
 
       {/* Snackbar */}
       {snack && (
-        <div className={`fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
-          snack.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+        <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg z-50 ${
+          snack.type === 'success' ? 'bg-gray-900 text-white' : 'bg-red-500 text-white'
         }`}>
           {snack.message}
         </div>
