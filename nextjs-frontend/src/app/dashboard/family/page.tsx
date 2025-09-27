@@ -24,20 +24,79 @@ export default function FamilyPage() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [openAdd, setOpenAdd] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [newMember, setNewMember] = useState({
-    name: '',
-    last_name: '',
-    father_id: null as number | null,
-    job: '',
-    country: '',
-    city: ''
-  });
+  const [countries, setCountries] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
+  const [countrySearch, setCountrySearch] = useState<string>('');
+  const [citySearch, setCitySearch] = useState<string>('');
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [fatherSearch, setFatherSearch] = useState<string>('');
+  const [showFatherDropdown, setShowFatherDropdown] = useState(false);
+  const [selectedFather, setSelectedFather] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [form, setForm] = useState<{ 
+    name: string; 
+    last_name?: string; 
+    job?: string; 
+    country?: string; 
+    city?: string; 
+    father_id?: number; 
+    current_location?: string; 
+    family_branch_id?: number 
+  }>({ name: '' });
 
   useEffect(() => {
     loadFamilyMembers();
+    loadCountries();
   }, []);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setShowCountryDropdown(false);
+      setShowCityDropdown(false);
+      setShowFatherDropdown(false);
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  const loadCountries = async () => {
+    try {
+      const res = await fetch(`${apiBase}/countries/api-list`);
+      if (res.ok) {
+        const data = await res.json();
+        setCountries(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error('Error loading countries:', error);
+      setCountries([]);
+    }
+  };
+
+  const loadCities = async (countryName: string) => {
+    if (!countryName) {
+      setCities([]);
+      return;
+    }
+    try {
+      const res = await fetch(`${apiBase}/countries/api-cities`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ country: countryName })
+      });
+      const data = await res.json();
+      setCities(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error loading cities:', error);
+      setCities([]);
+    }
+  };
 
   const loadFamilyMembers = async () => {
     try {
@@ -75,10 +134,8 @@ export default function FamilyPage() {
     }
   };
 
-  const handleAddMember = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!newMember.name.trim()) {
+  const handleAddMember = async () => {
+    if (!form.name?.trim()) {
       setError('نام الزامی است');
       return;
     }
@@ -95,7 +152,7 @@ export default function FamilyPage() {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(newMember)
+        body: JSON.stringify(form)
       });
       
       if (!response.ok) {
@@ -104,15 +161,11 @@ export default function FamilyPage() {
       }
       
       // Reset form and reload data
-      setNewMember({
-        name: '',
-        last_name: '',
-        father_id: null,
-        job: '',
-        country: '',
-        city: ''
-      });
-      setShowAddForm(false);
+      setForm({ name: '' });
+      setSelectedCountry('');
+      setSelectedCity('');
+      setSelectedFather('');
+      setOpenAdd(false);
       await loadFamilyMembers();
       
     } catch (err: any) {
@@ -122,6 +175,20 @@ export default function FamilyPage() {
       setLoading(false);
     }
   };
+
+  // Filter functions
+  const filteredCountries = countries.filter(country => {
+    const countryName = typeof country === 'string' ? country : country.country;
+    return countryName.toLowerCase().includes(countrySearch.toLowerCase());
+  });
+
+  const filteredCities = cities.filter(city => 
+    city.toLowerCase().includes(citySearch.toLowerCase())
+  );
+
+  const filteredFathers = familyMembers.filter(person => 
+    `${person.name} ${person.last_name || ''}`.toLowerCase().includes(fatherSearch.toLowerCase())
+  );
 
   const getRelationship = (member: FamilyMember, currentUser: any): string => {
     // Get current user's people record to determine relationships
@@ -190,76 +257,13 @@ export default function FamilyPage() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-semibold">اعضای خانواده</h2>
             <button 
-              onClick={() => setShowAddForm(!showAddForm)}
+              onClick={() => setOpenAdd(true)}
               className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
             >
-              {showAddForm ? 'انصراف' : 'افزودن عضو جدید'}
+              افزودن عضو جدید
             </button>
           </div>
 
-          {/* Add Member Form */}
-          {showAddForm && (
-            <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-              <h3 className="text-md font-semibold mb-4">افزودن عضو جدید</h3>
-              <form onSubmit={handleAddMember} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">نام *</label>
-                  <input
-                    type="text"
-                    value={newMember.name}
-                    onChange={(e) => setNewMember({...newMember, name: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">نام خانوادگی</label>
-                  <input
-                    type="text"
-                    value={newMember.last_name}
-                    onChange={(e) => setNewMember({...newMember, last_name: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">شغل</label>
-                  <input
-                    type="text"
-                    value={newMember.job}
-                    onChange={(e) => setNewMember({...newMember, job: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">کشور</label>
-                  <input
-                    type="text"
-                    value={newMember.country}
-                    onChange={(e) => setNewMember({...newMember, country: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">شهر</label>
-                  <input
-                    type="text"
-                    value={newMember.city}
-                    onChange={(e) => setNewMember({...newMember, city: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div className="flex items-end">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
-                  >
-                    {loading ? 'در حال افزودن...' : 'افزودن'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
           
           {/* Family Members Table */}
           {loading ? (
@@ -355,6 +359,255 @@ export default function FamilyPage() {
           </div>
         </div>
       </div>
+
+      {/* Add Member Modal */}
+      {openAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">افزودن عضو جدید</h3>
+              <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
+            </div>
+            <div className="space-y-4">
+              {/* نام، نام خانوادگی و نام پدر */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">نام <span className="text-red-500">*</span></label>
+                  <input 
+                    value={form.name} 
+                    onChange={(e) => setForm({ ...form, name: e.target.value })} 
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                    placeholder="نام" 
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">نام خانوادگی</label>
+                  <input 
+                    value={form.last_name || ''} 
+                    onChange={(e) => setForm({ ...form, last_name: e.target.value })} 
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                    placeholder="نام خانوادگی" 
+                  />
+                </div>
+                <div className="father-dropdown relative">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">پدر</label>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowFatherDropdown(!showFatherDropdown);
+                      }}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    >
+                      {selectedFather || 'انتخاب پدر'}
+                    </button>
+                    {showFatherDropdown && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={fatherSearch}
+                            onChange={(e) => setFatherSearch(e.target.value)}
+                            placeholder="جستجوی پدر..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredFathers.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">پدری یافت نشد</div>
+                          ) : (
+                            filteredFathers.map((person) => (
+                              <button
+                                key={person.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setForm({ ...form, father_id: person.id });
+                                  setSelectedFather(`${person.name} ${person.last_name || ''}`.trim());
+                                  setShowFatherDropdown(false);
+                                  setFatherSearch('');
+                                }}
+                                className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                              >
+                                {person.name} {person.last_name || ''}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* شاخه خانوادگی و شغل */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">شاخه خانوادگی</label>
+                  <select 
+                    value={form.family_branch_id || ''} 
+                    onChange={(e) => setForm({ ...form, family_branch_id: e.target.value ? Number(e.target.value) : undefined })} 
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  >
+                    <option value="">انتخاب شاخه خانوادگی</option>
+                    <option value="1">شاخه اصلی</option>
+                    <option value="2">شاخه فرعی</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">شغل</label>
+                  <input 
+                    value={form.job || ''} 
+                    onChange={(e) => setForm({ ...form, job: e.target.value })} 
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                    placeholder="شغل" 
+                  />
+                </div>
+              </div>
+
+              {/* کشور و شهر */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="country-dropdown relative">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowCountryDropdown(!showCountryDropdown);
+                      }}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    >
+                      {selectedCountry || 'انتخاب کشور'}
+                    </button>
+                    {showCountryDropdown && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={countrySearch}
+                            onChange={(e) => setCountrySearch(e.target.value)}
+                            placeholder="جستجوی کشور..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredCountries.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">کشوری یافت نشد</div>
+                          ) : (
+                            filteredCountries.map((country, index) => {
+                              const countryName = typeof country === 'string' ? country : country.country;
+                              return (
+                                <button
+                                  key={index}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setForm({ ...form, country: countryName, city: undefined });
+                                    setSelectedCountry(countryName);
+                                    setSelectedCity('');
+                                    setShowCountryDropdown(false);
+                                    setCountrySearch('');
+                                    setCitySearch('');
+                                    loadCities(countryName);
+                                  }}
+                                  className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                                >
+                                  {countryName}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="city-dropdown relative">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowCityDropdown(!showCityDropdown);
+                      }}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-right focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                      disabled={!form.country}
+                    >
+                      {selectedCity || 'انتخاب شهر'}
+                    </button>
+                    {showCityDropdown && form.country && (
+                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                        <div className="p-2">
+                          <input
+                            type="text"
+                            value={citySearch}
+                            onChange={(e) => setCitySearch(e.target.value)}
+                            placeholder="جستجوی شهر..."
+                            className="w-full rounded border border-gray-200 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="max-h-48 overflow-y-auto">
+                          {filteredCities.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">شهری یافت نشد</div>
+                          ) : (
+                            filteredCities.map((city, index) => (
+                              <button
+                                key={index}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setForm({ ...form, city: city });
+                                  setSelectedCity(city);
+                                  setShowCityDropdown(false);
+                                  setCitySearch('');
+                                }}
+                                className="w-full px-3 py-2 text-right text-sm hover:bg-gray-100"
+                              >
+                                {city}
+                              </button>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* محل سکونت فعلی */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">محل سکونت فعلی</label>
+                <input 
+                  value={form.current_location || ''} 
+                  onChange={(e) => setForm({ ...form, current_location: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="محل سکونت فعلی" 
+                />
+              </div>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button onClick={() => setOpenAdd(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
+              <button
+                onClick={handleAddMember}
+                disabled={loading}
+                className="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {loading ? 'در حال ذخیره...' : 'ذخیره'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
