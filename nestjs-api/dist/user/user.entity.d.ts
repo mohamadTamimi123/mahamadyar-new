@@ -8,6 +8,8 @@ export declare class User {
     name: string;
     last_name: string;
     father_name: string;
+    oauth_provider: string;
+    oauth_id: string;
     password: string;
     phone: string;
     people_id: number;

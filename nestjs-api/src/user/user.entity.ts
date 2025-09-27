@@ -22,6 +22,12 @@ export class User {
   @Column({ nullable: true })
   father_name: string;
 
+  @Column({ nullable: true })
+  oauth_provider: string;
+
+  @Column({ nullable: true })
+  oauth_id: string;
+
   @Column()
   password: string;
 

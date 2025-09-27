@@ -69,6 +69,14 @@ export declare class AuthController {
         user: import("../user/user.entity").User;
         token: string;
     }>;
+    googleAuth(): Promise<void>;
+    googleAuthCallback(req: any): Promise<{
+        redirect: string;
+    }>;
+    appleAuth(): Promise<void>;
+    appleAuthCallback(req: any): Promise<{
+        redirect: string;
+    }>;
     requestInvite(body: {
         name: string;
         email: string;

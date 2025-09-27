@@ -191,11 +191,10 @@ export default function RegisterPage() {
     setLoading(true);
     setSnack(null);
     try {
-      // TODO: Implement Google OAuth
-      setSnack({ type: 'error', message: 'ورود با Google در حال توسعه است' });
+      // Redirect to Google OAuth
+      window.location.href = `${apiBase}/auth/google`;
     } catch (err: any) {
       setSnack({ type: 'error', message: err?.message || 'خطا در ورود با Google' });
-    } finally {
       setLoading(false);
       setTimeout(() => setSnack(null), 3000);
     }
@@ -205,11 +204,10 @@ export default function RegisterPage() {
     setLoading(true);
     setSnack(null);
     try {
-      // TODO: Implement Apple ID OAuth
-      setSnack({ type: 'error', message: 'ورود با Apple ID در حال توسعه است' });
+      // Redirect to Apple OAuth
+      window.location.href = `${apiBase}/auth/apple`;
     } catch (err: any) {
       setSnack({ type: 'error', message: err?.message || 'خطا در ورود با Apple ID' });
-    } finally {
       setLoading(false);
       setTimeout(() => setSnack(null), 3000);
     }

@@ -19,6 +19,8 @@ const user_entity_1 = require("../user/user.entity");
 const people_entity_1 = require("../people/people.entity");
 const invite_request_entity_1 = require("./invite-request.entity");
 const jwt_strategy_1 = require("./jwt.strategy");
+const google_strategy_1 = require("./strategies/google.strategy");
+const apple_strategy_1 = require("./strategies/apple.strategy");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -36,7 +38,7 @@ exports.AuthModule = AuthModule = __decorate([
                 inject: [config_1.ConfigService],
             }),
         ],
-        providers: [auth_service_1.AuthService, otp_service_1.OtpService, jwt_strategy_1.JwtStrategy],
+        providers: [auth_service_1.AuthService, otp_service_1.OtpService, jwt_strategy_1.JwtStrategy, google_strategy_1.GoogleStrategy, apple_strategy_1.AppleStrategy],
         controllers: [auth_controller_1.AuthController],
         exports: [auth_service_1.AuthService],
     })

@@ -10,6 +10,8 @@ import { User } from '../user/user.entity';
 import { People } from '../people/people.entity';
 import { InviteRequest } from './invite-request.entity';
 import { JwtStrategy } from './jwt.strategy';
+import { GoogleStrategy } from './strategies/google.strategy';
+import { AppleStrategy } from './strategies/apple.strategy';
 
 @Module({
   imports: [
@@ -24,7 +26,7 @@ import { JwtStrategy } from './jwt.strategy';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, OtpService, JwtStrategy],
+  providers: [AuthService, OtpService, JwtStrategy, GoogleStrategy, AppleStrategy],
   controllers: [AuthController],
   exports: [AuthService],
 })

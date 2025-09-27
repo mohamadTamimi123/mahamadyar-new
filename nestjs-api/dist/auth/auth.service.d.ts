@@ -37,4 +37,16 @@ export declare class AuthService {
         name?: string;
         phone?: string;
     }): Promise<User>;
+    handleOAuthLogin(oauthUser: any, provider: 'google' | 'apple'): Promise<{
+        success: boolean;
+        message: string;
+        user: {
+            id: number;
+            email: string;
+            name: string;
+            last_name: string;
+            role: string;
+        };
+        token: string;
+    }>;
 }

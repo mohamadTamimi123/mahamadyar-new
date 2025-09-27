@@ -154,4 +154,63 @@ export class AuthService {
     }
     return updatedUser;
   }
+
+  async handleOAuthLogin(oauthUser: any, provider: 'google' | 'apple') {
+    console.log('OAuth login attempt:', { provider, oauthUser });
+    
+    // Check if user already exists
+    let user = await this.userRepository.findOne({ 
+      where: { email: oauthUser.email } 
+    });
+
+    if (user) {
+      // User exists, generate token
+      const payload = { sub: user.id, email: user.email, role: user.role };
+      const token = this.jwtService.sign(payload);
+      
+      return {
+        success: true,
+        message: 'ورود موفق',
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          last_name: user.last_name,
+          role: user.role
+        },
+        token
+      };
+    }
+
+    // User doesn't exist, create new user
+    const newUser = this.userRepository.create({
+      email: oauthUser.email,
+      name: oauthUser.firstName || oauthUser.name?.givenName || '',
+      last_name: oauthUser.lastName || oauthUser.name?.familyName || '',
+      password: '', // OAuth users don't need password
+      role: 'user',
+      oauth_provider: provider,
+      oauth_id: oauthUser.googleId || oauthUser.appleId,
+    });
+
+    const savedUser = await this.userRepository.save(newUser);
+    console.log('OAuth user created:', savedUser);
+
+    // Generate JWT token
+    const payload = { sub: savedUser.id, email: savedUser.email, role: savedUser.role };
+    const token = this.jwtService.sign(payload);
+
+    return {
+      success: true,
+      message: 'ثبت‌نام و ورود موفق',
+      user: {
+        id: savedUser.id,
+        email: savedUser.email,
+        name: savedUser.name,
+        last_name: savedUser.last_name,
+        role: savedUser.role
+      },
+      token
+    };
+  }
 }

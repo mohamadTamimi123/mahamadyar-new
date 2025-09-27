@@ -5,6 +5,8 @@ import { InviteRequest } from './invite-request.entity';
 import { AuthService, RegisterDto, LoginDto } from './auth.service';
 import { OtpService } from './otp.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { GoogleAuthGuard } from './guards/google.guard';
+import { AppleAuthGuard } from './guards/apple.guard';
 import type { LoginDto as LoginDtoType } from './auth.service';
 
 @Controller('auth')
@@ -149,6 +151,50 @@ export class AuthController {
   @Post('login')
   async login(@Body() loginDto: LoginDtoType) {
     return this.authService.login(loginDto);
+  }
+
+  // Google OAuth endpoints
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuth() {
+    // This will redirect to Google OAuth
+  }
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuthCallback(@Request() req) {
+    const result = await this.authService.handleOAuthLogin(req.user, 'google');
+    
+    // Redirect to frontend with token and user info
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const userInfo = encodeURIComponent(JSON.stringify(result.user));
+    const token = encodeURIComponent(result.token);
+    
+    return {
+      redirect: `${frontendUrl}/auth/oauth-callback?token=${token}&user=${userInfo}&provider=google`
+    };
+  }
+
+  // Apple OAuth endpoints
+  @Get('apple')
+  @UseGuards(AppleAuthGuard)
+  async appleAuth() {
+    // This will redirect to Apple OAuth
+  }
+
+  @Get('apple/callback')
+  @UseGuards(AppleAuthGuard)
+  async appleAuthCallback(@Request() req) {
+    const result = await this.authService.handleOAuthLogin(req.user, 'apple');
+    
+    // Redirect to frontend with token and user info
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const userInfo = encodeURIComponent(JSON.stringify(result.user));
+    const token = encodeURIComponent(result.token);
+    
+    return {
+      redirect: `${frontendUrl}/auth/oauth-callback?token=${token}&user=${userInfo}&provider=apple`
+    };
   }
 
   // Minimal endpoint to accept invite requests (can be persisted later)

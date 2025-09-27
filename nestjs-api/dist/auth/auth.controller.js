@@ -20,6 +20,8 @@ const invite_request_entity_1 = require("./invite-request.entity");
 const auth_service_1 = require("./auth.service");
 const otp_service_1 = require("./otp.service");
 const jwt_auth_guard_1 = require("./jwt-auth.guard");
+const google_guard_1 = require("./guards/google.guard");
+const apple_guard_1 = require("./guards/apple.guard");
 let AuthController = class AuthController {
     authService;
     otpService;
@@ -116,6 +118,28 @@ let AuthController = class AuthController {
     async login(loginDto) {
         return this.authService.login(loginDto);
     }
+    async googleAuth() {
+    }
+    async googleAuthCallback(req) {
+        const result = await this.authService.handleOAuthLogin(req.user, 'google');
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        const userInfo = encodeURIComponent(JSON.stringify(result.user));
+        const token = encodeURIComponent(result.token);
+        return {
+            redirect: `${frontendUrl}/auth/oauth-callback?token=${token}&user=${userInfo}&provider=google`
+        };
+    }
+    async appleAuth() {
+    }
+    async appleAuthCallback(req) {
+        const result = await this.authService.handleOAuthLogin(req.user, 'apple');
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+        const userInfo = encodeURIComponent(JSON.stringify(result.user));
+        const token = encodeURIComponent(result.token);
+        return {
+            redirect: `${frontendUrl}/auth/oauth-callback?token=${token}&user=${userInfo}&provider=apple`
+        };
+    }
     async requestInvite(body) {
         const req = this.inviteRepo.create({
             name: body?.name,
@@ -175,6 +199,36 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "login", null);
+__decorate([
+    (0, common_1.Get)('google'),
+    (0, common_1.UseGuards)(google_guard_1.GoogleAuthGuard),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "googleAuth", null);
+__decorate([
+    (0, common_1.Get)('google/callback'),
+    (0, common_1.UseGuards)(google_guard_1.GoogleAuthGuard),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "googleAuthCallback", null);
+__decorate([
+    (0, common_1.Get)('apple'),
+    (0, common_1.UseGuards)(apple_guard_1.AppleAuthGuard),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "appleAuth", null);
+__decorate([
+    (0, common_1.Get)('apple/callback'),
+    (0, common_1.UseGuards)(apple_guard_1.AppleAuthGuard),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "appleAuthCallback", null);
 __decorate([
     (0, common_1.Post)('request-invite'),
     __param(0, (0, common_1.Body)()),
