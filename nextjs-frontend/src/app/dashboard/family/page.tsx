@@ -285,11 +285,16 @@ export default function FamilyPage() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">خانواده</h1>
-        <p className="mt-1 text-sm text-gray-600">مدیریت اعضای خانواده و روابط خانوادگی</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="px-6 py-6">
+          <h1 className="text-2xl font-semibold text-gray-900">خانواده</h1>
+          <p className="mt-1 text-sm text-gray-600">مدیریت اعضای خانواده و روابط خانوادگی</p>
+        </div>
       </div>
+
+      <div className="p-6">
 
       {/* Error Message */}
       {error && (
@@ -298,17 +303,17 @@ export default function FamilyPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6">
-        <div className="rounded-xl border p-6 bg-white">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold">اعضای خانواده</h2>
-            <button 
-              onClick={() => setOpenAdd(true)}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
-            >
-              افزودن عضو جدید
-            </button>
-          </div>
+        <div className="grid grid-cols-1 gap-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">اعضای خانواده</h2>
+              <button 
+                onClick={() => setOpenAdd(true)}
+                className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors font-medium"
+              >
+                افزودن عضو جدید
+              </button>
+            </div>
 
           
           {/* Family Members Table */}
@@ -354,14 +359,14 @@ export default function FamilyPage() {
                             <img 
                               src={member.profile_photo} 
                               alt={`${member.name} ${member.last_name || ''}`}
-                              className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                              className="w-12 h-12 rounded-2xl object-cover shadow-sm"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                                 e.currentTarget.nextElementSibling.style.display = 'flex';
                               }}
                             />
                           ) : null}
-                          <div className={`w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium ${member.profile_photo ? 'hidden' : 'flex'}`}>
+                          <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-600 text-sm font-semibold shadow-sm ${member.profile_photo ? 'hidden' : 'flex'}`}>
                             {member.name?.charAt(0) || '?'}
                           </div>
                         </button>
@@ -380,7 +385,7 @@ export default function FamilyPage() {
                         {member.birth_date ? new Date(member.birth_date).toDateString() : '-'}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
                           {getRelationship(member, currentUser)}
                         </span>
                       </td>
@@ -394,10 +399,10 @@ export default function FamilyPage() {
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
                           getStatus(member) === 'فعال' 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-yellow-100 text-yellow-800'
+                            ? 'bg-green-50 text-green-700' 
+                            : 'bg-yellow-50 text-yellow-700'
                         }`}>
                           {getStatus(member)}
                         </span>
@@ -441,15 +446,16 @@ export default function FamilyPage() {
           )}
         </div>
 
-        <div className="rounded-xl border p-6 bg-white">
-          <h2 className="text-lg font-semibold mb-4">درخت خانواده</h2>
-          <div className="text-center py-8 text-gray-500">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-              </svg>
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">درخت خانواده</h2>
+            <div className="text-center py-12 text-gray-500">
+              <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-2xl flex items-center justify-center">
+                <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+              <p className="text-gray-600">درخت خانواده در حال ساخت است</p>
             </div>
-            <p>درخت خانواده در حال ساخت است</p>
           </div>
         </div>
       </div>
@@ -457,7 +463,7 @@ export default function FamilyPage() {
       {/* Add Member Modal */}
       {openAdd && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold">افزودن عضو جدید</h3>
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
