@@ -7,6 +7,11 @@ export interface OtpSession {
     expiresAt: Date;
     email?: string;
     name?: string;
+    last_name?: string;
+    father_name?: string;
+    password?: string;
+    country?: string;
+    city?: string;
     phone?: string;
 }
 export declare class OtpService {
@@ -23,5 +28,6 @@ export declare class OtpService {
     getSession(sessionId: string): OtpSession | null;
     updateSession(sessionId: string, data: Partial<OtpSession>): boolean;
     deleteSession(sessionId: string): void;
+    setOtpForSession(sessionId: string, otp: string): boolean;
     getOtpForTesting(sessionId: string): string | null;
 }

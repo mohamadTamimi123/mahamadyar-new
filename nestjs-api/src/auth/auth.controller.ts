@@ -39,6 +39,49 @@ export class AuthController {
     };
   }
 
+  @Post('send-otp')
+  async sendOtp(@Body() body: { 
+    sessionId: string;
+    name: string;
+    last_name: string;
+    father_name: string;
+    email: string;
+    password: string;
+    country?: string;
+    city?: string;
+  }) {
+    const session = this.otpService.getSession(body.sessionId);
+    
+    if (!session) {
+      return { success: false, message: 'جلسه منقضی شده است' };
+    }
+
+    // Update session with personal info
+    this.otpService.updateSession(body.sessionId, {
+      name: body.name,
+      last_name: body.last_name,
+      father_name: body.father_name,
+      email: body.email,
+      password: body.password,
+      country: body.country,
+      city: body.city,
+    });
+
+    // Generate and send OTP
+    const otp = this.otpService.generateOtp();
+    this.otpService.setOtpForSession(body.sessionId, otp);
+
+    // TODO: Send OTP via SMS/Email
+    console.log(`OTP for session ${body.sessionId}: ${otp}`);
+
+    return { 
+      success: true, 
+      message: 'کد تایید ارسال شد',
+      // For development - remove in production
+      otp: this.otpService.getOtpForTesting(body.sessionId),
+    };
+  }
+
   @Post('verify-otp')
   async verifyOtp(@Body() body: { sessionId: string; otp: string }) {
     const isValid = this.otpService.verifyOtp(body.sessionId, body.otp);

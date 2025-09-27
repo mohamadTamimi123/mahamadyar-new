@@ -88,6 +88,18 @@ let OtpService = class OtpService {
     deleteSession(sessionId) {
         this.otpSessions.delete(sessionId);
     }
+    setOtpForSession(sessionId, otp) {
+        const session = this.otpSessions.get(sessionId);
+        if (!session) {
+            return false;
+        }
+        if (new Date() > session.expiresAt) {
+            this.otpSessions.delete(sessionId);
+            return false;
+        }
+        this.otpSessions.set(sessionId, { ...session, otp });
+        return true;
+    }
     getOtpForTesting(sessionId) {
         const session = this.otpSessions.get(sessionId);
         return session ? session.otp : null;

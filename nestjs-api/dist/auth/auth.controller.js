@@ -46,6 +46,29 @@ let AuthController = class AuthController {
             otp: this.otpService.getOtpForTesting(sessionId),
         };
     }
+    async sendOtp(body) {
+        const session = this.otpService.getSession(body.sessionId);
+        if (!session) {
+            return { success: false, message: 'جلسه منقضی شده است' };
+        }
+        this.otpService.updateSession(body.sessionId, {
+            name: body.name,
+            last_name: body.last_name,
+            father_name: body.father_name,
+            email: body.email,
+            password: body.password,
+            country: body.country,
+            city: body.city,
+        });
+        const otp = this.otpService.generateOtp();
+        this.otpService.setOtpForSession(body.sessionId, otp);
+        console.log(`OTP for session ${body.sessionId}: ${otp}`);
+        return {
+            success: true,
+            message: 'کد تایید ارسال شد',
+            otp: this.otpService.getOtpForTesting(body.sessionId),
+        };
+    }
     async verifyOtp(body) {
         const isValid = this.otpService.verifyOtp(body.sessionId, body.otp);
         if (!isValid) {
@@ -106,6 +129,13 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "validateRegistrationCode", null);
+__decorate([
+    (0, common_1.Post)('send-otp'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "sendOtp", null);
 __decorate([
     (0, common_1.Post)('verify-otp'),
     __param(0, (0, common_1.Body)()),

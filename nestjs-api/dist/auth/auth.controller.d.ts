@@ -27,6 +27,24 @@ export declare class AuthController {
         otp: string | null;
         message?: undefined;
     }>;
+    sendOtp(body: {
+        sessionId: string;
+        name: string;
+        last_name: string;
+        father_name: string;
+        email: string;
+        password: string;
+        country?: string;
+        city?: string;
+    }): Promise<{
+        success: boolean;
+        message: string;
+        otp?: undefined;
+    } | {
+        success: boolean;
+        message: string;
+        otp: string | null;
+    }>;
     verifyOtp(body: {
         sessionId: string;
         otp: string;

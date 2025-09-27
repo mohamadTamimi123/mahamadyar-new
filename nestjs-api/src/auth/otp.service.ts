@@ -10,6 +10,11 @@ export interface OtpSession {
   expiresAt: Date;
   email?: string;
   name?: string;
+  last_name?: string;
+  father_name?: string;
+  password?: string;
+  country?: string;
+  city?: string;
   phone?: string;
 }
 
@@ -106,6 +111,22 @@ export class OtpService {
 
   deleteSession(sessionId: string): void {
     this.otpSessions.delete(sessionId);
+  }
+
+  setOtpForSession(sessionId: string, otp: string): boolean {
+    const session = this.otpSessions.get(sessionId);
+    
+    if (!session) {
+      return false;
+    }
+
+    if (new Date() > session.expiresAt) {
+      this.otpSessions.delete(sessionId);
+      return false;
+    }
+
+    this.otpSessions.set(sessionId, { ...session, otp });
+    return true;
   }
 
   // For development/testing - in production, use SMS/Email service
