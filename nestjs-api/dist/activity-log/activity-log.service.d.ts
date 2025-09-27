@@ -1,8 +1,10 @@
 import { Repository } from 'typeorm';
 import { ActivityLog, ActivityType } from './activity-log.entity';
+import { User } from '../user/user.entity';
 export declare class ActivityLogService {
     private activityLogRepository;
-    constructor(activityLogRepository: Repository<ActivityLog>);
+    private userRepository;
+    constructor(activityLogRepository: Repository<ActivityLog>, userRepository: Repository<User>);
     createActivityLog(data: {
         people_id: number;
         activity_type: ActivityType;
@@ -20,4 +22,5 @@ export declare class ActivityLogService {
     logProfileCompletion(peopleId: number, profileData: any, ipAddress?: string, userAgent?: string): Promise<ActivityLog>;
     logPhotoUpload(peopleId: number, photoData: any, ipAddress?: string, userAgent?: string): Promise<ActivityLog>;
     logProfilePhotoSet(peopleId: number, photoId: number, ipAddress?: string, userAgent?: string): Promise<ActivityLog>;
+    getUserRecentActivities(userId: number, limit?: number): Promise<ActivityLog[]>;
 }

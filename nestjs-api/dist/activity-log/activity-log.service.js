@@ -17,10 +17,13 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const activity_log_entity_1 = require("./activity-log.entity");
+const user_entity_1 = require("../user/user.entity");
 let ActivityLogService = class ActivityLogService {
     activityLogRepository;
-    constructor(activityLogRepository) {
+    userRepository;
+    constructor(activityLogRepository, userRepository) {
         this.activityLogRepository = activityLogRepository;
+        this.userRepository = userRepository;
     }
     async createActivityLog(data) {
         const activityLog = this.activityLogRepository.create(data);
@@ -110,11 +113,28 @@ let ActivityLogService = class ActivityLogService {
             user_agent: userAgent,
         });
     }
+    async getUserRecentActivities(userId, limit = 10) {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['people']
+        });
+        if (!user || !user.people) {
+            return [];
+        }
+        return this.activityLogRepository.find({
+            where: { people_id: user.people.id },
+            order: { created_at: 'DESC' },
+            take: limit,
+            relations: ['people'],
+        });
+    }
 };
 exports.ActivityLogService = ActivityLogService;
 exports.ActivityLogService = ActivityLogService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(activity_log_entity_1.ActivityLog)),
-    __metadata("design:paramtypes", [typeorm_2.Repository])
+    __param(1, (0, typeorm_1.InjectRepository)(user_entity_1.User)),
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository])
 ], ActivityLogService);
 //# sourceMappingURL=activity-log.service.js.map

@@ -67,4 +67,15 @@ export class ActivityLogController {
   ): Promise<void> {
     return this.activityLogService.deleteActivityLogsByPersonId(peopleId);
   }
+
+  @Get('user/:userId/recent')
+  async getUserRecentActivities(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Query('limit') limit?: number,
+  ): Promise<ActivityLog[]> {
+    return this.activityLogService.getUserRecentActivities(
+      userId,
+      limit || 10,
+    );
+  }
 }

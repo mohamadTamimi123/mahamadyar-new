@@ -10,6 +10,7 @@ exports.ActivityLogModule = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const activity_log_entity_1 = require("./activity-log.entity");
+const user_entity_1 = require("../user/user.entity");
 const activity_log_service_1 = require("./activity-log.service");
 const activity_log_controller_1 = require("./activity-log.controller");
 let ActivityLogModule = class ActivityLogModule {
@@ -17,7 +18,7 @@ let ActivityLogModule = class ActivityLogModule {
 exports.ActivityLogModule = ActivityLogModule;
 exports.ActivityLogModule = ActivityLogModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([activity_log_entity_1.ActivityLog])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([activity_log_entity_1.ActivityLog, user_entity_1.User])],
         providers: [activity_log_service_1.ActivityLogService],
         controllers: [activity_log_controller_1.ActivityLogController],
         exports: [activity_log_service_1.ActivityLogService],

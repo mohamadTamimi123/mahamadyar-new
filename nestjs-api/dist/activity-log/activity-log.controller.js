@@ -40,6 +40,9 @@ let ActivityLogController = class ActivityLogController {
     async deleteActivityLogsByPersonId(peopleId) {
         return this.activityLogService.deleteActivityLogsByPersonId(peopleId);
     }
+    async getUserRecentActivities(userId, limit) {
+        return this.activityLogService.getUserRecentActivities(userId, limit || 10);
+    }
 };
 exports.ActivityLogController = ActivityLogController;
 __decorate([
@@ -89,6 +92,14 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], ActivityLogController.prototype, "deleteActivityLogsByPersonId", null);
+__decorate([
+    (0, common_1.Get)('user/:userId/recent'),
+    __param(0, (0, common_1.Param)('userId', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Number]),
+    __metadata("design:returntype", Promise)
+], ActivityLogController.prototype, "getUserRecentActivities", null);
 exports.ActivityLogController = ActivityLogController = __decorate([
     (0, common_1.Controller)('activity-logs'),
     __metadata("design:paramtypes", [activity_log_service_1.ActivityLogService])

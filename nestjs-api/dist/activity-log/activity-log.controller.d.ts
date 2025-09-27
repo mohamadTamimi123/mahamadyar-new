@@ -18,4 +18,5 @@ export declare class ActivityLogController {
     }): Promise<ActivityLog>;
     deleteActivityLog(id: number): Promise<void>;
     deleteActivityLogsByPersonId(peopleId: number): Promise<void>;
+    getUserRecentActivities(userId: number, limit?: number): Promise<ActivityLog[]>;
 }

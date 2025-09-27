@@ -407,6 +407,9 @@ export default function FamilyPage() {
               <h3 className="text-lg font-semibold">افزودن عضو جدید</h3>
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
             </div>
+
+            <hr />
+            <br />
             <form onSubmit={handleAddMember} className="space-y-4">
               {/* نام، نام خانوادگی و نام پدر */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -625,16 +628,7 @@ export default function FamilyPage() {
                 </div>
               </div>
 
-              {/* محل سکونت فعلی */}
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">محل سکونت فعلی</label>
-                <input 
-                  value={form.current_location || ''} 
-                  onChange={(e) => setForm({ ...form, current_location: e.target.value })} 
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
-                  placeholder="محل سکونت فعلی" 
-                />
-              </div>
+             
             </form>
             <div className="mt-5 flex items-center justify-end gap-2">
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>

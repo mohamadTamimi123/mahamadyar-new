@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ActivityLog, ActivityType } from './activity-log.entity';
+import { User } from '../user/user.entity';
 
 @Injectable()
 export class ActivityLogService {
   constructor(
     @InjectRepository(ActivityLog)
     private activityLogRepository: Repository<ActivityLog>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
   ) {}
 
   async createActivityLog(data: {
@@ -145,6 +148,29 @@ export class ActivityLogService {
       },
       ip_address: ipAddress,
       user_agent: userAgent,
+    });
+  }
+
+  async getUserRecentActivities(
+    userId: number,
+    limit: number = 10,
+  ): Promise<ActivityLog[]> {
+    // First get the user's people record
+    const user = await this.userRepository.findOne({ 
+      where: { id: userId },
+      relations: ['people']
+    });
+    
+    if (!user || !user.people) {
+      return [];
+    }
+    
+    // Get recent activities for this person
+    return this.activityLogRepository.find({
+      where: { people_id: user.people.id },
+      order: { created_at: 'DESC' },
+      take: limit,
+      relations: ['people'],
     });
   }
 }
