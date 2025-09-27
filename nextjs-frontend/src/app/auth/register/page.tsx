@@ -10,6 +10,7 @@ export default function RegisterPage() {
   const [otp, setOtp] = useState('');
   const [sessionId, setSessionId] = useState('');
   const [peopleInfo, setPeopleInfo] = useState<{ name: string; last_name?: string } | null>(null);
+  const [devOtp, setDevOtp] = useState<string>('');
   const [form, setForm] = useState({
     name: '',
     last_name: '',
@@ -102,6 +103,7 @@ export default function RegisterPage() {
       }
 
       setStep('otp');
+      setDevOtp(data.otp || ''); // Store OTP for development
       setSnack({ type: 'success', message: 'کد تایید ارسال شد' });
     } catch (err: any) {
       setSnack({ type: 'error', message: err?.message || 'خطا در ارسال کد تایید' });
@@ -435,6 +437,30 @@ export default function RegisterPage() {
                 سلام {peopleInfo?.name} {peopleInfo?.last_name}، کد تایید به شماره شما ارسال شد.
               </p>
             </div>
+
+            {/* Development OTP Display */}
+            {devOtp && (
+              <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-yellow-800">حالت توسعه</p>
+                    <p className="text-xs text-yellow-600">کد تایید برای تست:</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-mono font-bold text-yellow-900 bg-yellow-100 px-3 py-1 rounded">
+                      {devOtp}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOtp(devOtp)}
+                      className="text-xs text-yellow-700 hover:text-yellow-900 mt-1"
+                    >
+                      کپی کردن
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-sm">کد تایید *</label>
               <input
