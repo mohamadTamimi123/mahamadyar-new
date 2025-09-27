@@ -384,16 +384,77 @@ export default function CompleteProfilePage() {
 
             {/* Current Photo Display */}
             {!imgSrc && form.profile_photo && (
-              <div className="flex flex-col items-center space-y-2">
+              <div className="flex flex-col items-center space-y-4">
                 <label className="text-sm font-medium text-gray-700">عکس فعلی:</label>
-                <img 
-                  src={form.profile_photo} 
-                  alt="Current profile" 
-                  className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
+                <div className="relative">
+                  <img 
+                    src={form.profile_photo} 
+                    alt="Current profile" 
+                    className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        setSaving(true);
+                        setError(null);
+                        
+                        const token = localStorage.getItem('token');
+                        
+                        const response = await fetch(`${apiBase}/people/${personId}/complete-profile`, {
+                          method: 'PUT',
+                          headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                          },
+                          body: JSON.stringify({
+                            profile_photo: null
+                          })
+                        });
+                        
+                        if (!response.ok) {
+                          const errorData = await response.json();
+                          throw new Error(errorData.message || 'خطا در حذف عکس');
+                        }
+                        
+                        setForm({...form, profile_photo: ''});
+                        setSuccess('عکس پروفایل حذف شد');
+                        
+                      } catch (err: any) {
+                        console.error('Error deleting photo:', err);
+                        setError(err.message || 'خطا در حذف عکس');
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    disabled={saving}
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center hover:bg-red-600 transition-colors disabled:opacity-50"
+                    title="حذف عکس"
+                  >
+                    <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImgSrc('');
+                    setCrop(undefined);
+                    setCompletedCrop(undefined);
+                    setCroppedImageUrl('');
                   }}
-                />
+                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-colors"
+                >
+                  <svg className="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  تغییر عکس
+                </button>
               </div>
             )}
 
