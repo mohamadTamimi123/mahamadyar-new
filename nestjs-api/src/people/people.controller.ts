@@ -19,8 +19,8 @@ export class PeopleController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<People> {
-    const people = await this.peopleService.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number, @Query('with') withParam?: string): Promise<People> {
+    const people = await this.peopleService.findOne(id, withParam);
     if (!people) {
       throw new NotFoundException(`People with ID ${id} not found`);
     }

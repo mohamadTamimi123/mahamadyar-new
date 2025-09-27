@@ -8,7 +8,7 @@ export declare class PeopleService {
     private activityLogService;
     constructor(peopleRepository: Repository<People>, userRepository: Repository<User>, activityLogService: ActivityLogService);
     findAll(): Promise<People[]>;
-    findOne(id: number): Promise<People | null>;
+    findOne(id: number, withParam?: string): Promise<People | null>;
     create(peopleData: Partial<People>, ipAddress?: string, userAgent?: string): Promise<People>;
     private generateUniqueRegistrationCode;
     update(id: number, peopleData: Partial<People>): Promise<People>;

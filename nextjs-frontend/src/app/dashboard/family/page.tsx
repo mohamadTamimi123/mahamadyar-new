@@ -346,22 +346,34 @@ export default function FamilyPage() {
                   {familyMembers.map((member) => (
                     <tr key={member.id} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="py-3 px-4">
-                        {member.profile_photo ? (
-                          <img 
-                            src={member.profile_photo} 
-                            alt={`${member.name} ${member.last_name || ''}`}
-                            className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                              e.currentTarget.nextElementSibling.style.display = 'flex';
-                            }}
-                          />
-                        ) : null}
-                        <div className={`w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium ${member.profile_photo ? 'hidden' : 'flex'}`}>
-                          {member.name?.charAt(0) || '?'}
-                        </div>
+                        <button
+                          onClick={() => router.push(`/dashboard/family/${member.id}`)}
+                          className="hover:opacity-80 transition-opacity"
+                        >
+                          {member.profile_photo ? (
+                            <img 
+                              src={member.profile_photo} 
+                              alt={`${member.name} ${member.last_name || ''}`}
+                              className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.nextElementSibling.style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <div className={`w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium ${member.profile_photo ? 'hidden' : 'flex'}`}>
+                            {member.name?.charAt(0) || '?'}
+                          </div>
+                        </button>
                       </td>
-                      <td className="py-3 px-4 text-gray-900">{member.name}</td>
+                      <td className="py-3 px-4">
+                        <button
+                          onClick={() => router.push(`/dashboard/family/${member.id}`)}
+                          className="text-gray-900 hover:text-indigo-600 font-medium transition-colors"
+                        >
+                          {member.name}
+                        </button>
+                      </td>
                       <td className="py-3 px-4 text-gray-600">{member.last_name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">{member.father?.name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">

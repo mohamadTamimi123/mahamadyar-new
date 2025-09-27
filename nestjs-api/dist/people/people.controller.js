@@ -32,8 +32,8 @@ let PeopleController = class PeopleController {
         }
         return this.peopleService.findAll();
     }
-    async findOne(id) {
-        const people = await this.peopleService.findOne(id);
+    async findOne(id, withParam) {
+        const people = await this.peopleService.findOne(id, withParam);
         if (!people) {
             throw new common_1.NotFoundException(`People with ID ${id} not found`);
         }
@@ -89,8 +89,9 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Query)('with')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
+    __metadata("design:paramtypes", [Number, String]),
     __metadata("design:returntype", Promise)
 ], PeopleController.prototype, "findOne", null);
 __decorate([

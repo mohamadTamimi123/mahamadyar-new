@@ -33,10 +33,19 @@ let PeopleService = class PeopleService {
             relations: ['father', 'children', 'familyBranch'],
         });
     }
-    async findOne(id) {
+    async findOne(id, withParam) {
+        const relations = ['father', 'children', 'familyBranch', 'spouse', 'user'];
+        if (withParam) {
+            const additionalRelations = withParam.split(',');
+            additionalRelations.forEach(rel => {
+                if (!relations.includes(rel)) {
+                    relations.push(rel);
+                }
+            });
+        }
         return this.peopleRepository.findOne({
             where: { id },
-            relations: ['father', 'children', 'familyBranch'],
+            relations,
         });
     }
     async create(peopleData, ipAddress, userAgent) {

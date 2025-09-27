@@ -4,7 +4,7 @@ export declare class PeopleController {
     private readonly peopleService;
     constructor(peopleService: PeopleService);
     findAll(withParam?: string): Promise<People[]>;
-    findOne(id: number): Promise<People>;
+    findOne(id: number, withParam?: string): Promise<People>;
     findByFatherId(fatherId: number): Promise<People[]>;
     findByRegistrationCode(registrationCode: string): Promise<People>;
     getImmediateFamily(id: number): Promise<{

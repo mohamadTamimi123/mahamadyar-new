@@ -21,10 +21,22 @@ export class PeopleService {
     });
   }
 
-  async findOne(id: number): Promise<People | null> {
+  async findOne(id: number, withParam?: string): Promise<People | null> {
+    const relations = ['father', 'children', 'familyBranch', 'spouse', 'user'];
+    
+    // Add additional relations based on withParam
+    if (withParam) {
+      const additionalRelations = withParam.split(',');
+      additionalRelations.forEach(rel => {
+        if (!relations.includes(rel)) {
+          relations.push(rel);
+        }
+      });
+    }
+    
     return this.peopleRepository.findOne({
       where: { id },
-      relations: ['father', 'children', 'familyBranch'],
+      relations,
     });
   }
 
