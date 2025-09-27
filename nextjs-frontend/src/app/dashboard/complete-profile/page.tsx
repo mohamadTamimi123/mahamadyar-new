@@ -281,16 +281,7 @@ export default function CompleteProfilePage() {
                   onChange={onSelectFile}
                   className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
                 />
-                <button
-                  type="button"
-                  onClick={() => document.querySelector('input[type="file"]')?.click()}
-                  className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                  <svg className="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                  آپلود عکس
-                </button>
+              
               </div>
             </div>
 
@@ -317,7 +308,7 @@ export default function CompleteProfilePage() {
 
                 {/* Preview */}
                 {croppedImageUrl && (
-                  <div className="flex flex-col items-center space-y-2">
+                  <div className="flex flex-col items-center space-y-4">
                     <label className="text-sm font-medium text-gray-700">پیش‌نمایش:</label>
                     <div className="relative">
                       <img
@@ -331,6 +322,55 @@ export default function CompleteProfilePage() {
                         </svg>
                       </div>
                     </div>
+                    
+                    {/* Submit Photo Button */}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          setSaving(true);
+                          setError(null);
+                          
+                          const token = localStorage.getItem('token');
+                          
+                          const response = await fetch(`${apiBase}/people/${personId}/complete-profile`, {
+                            method: 'PUT',
+                            headers: {
+                              'Authorization': `Bearer ${token}`,
+                              'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                              profile_photo: croppedImageUrl
+                            })
+                          });
+                          
+                          if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.message || 'خطا در ذخیره عکس');
+                          }
+                          
+                          setForm({...form, profile_photo: croppedImageUrl});
+                          setImgSrc('');
+                          setCrop(undefined);
+                          setCompletedCrop(undefined);
+                          setCroppedImageUrl('');
+                          setSuccess('عکس پروفایل با موفقیت ذخیره شد');
+                          
+                        } catch (err: any) {
+                          console.error('Error saving photo:', err);
+                          setError(err.message || 'خطا در ذخیره عکس');
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                      disabled={saving}
+                      className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <svg className="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      {saving ? 'در حال ذخیره...' : 'تایید و ذخیره عکس'}
+                    </button>
                   </div>
                 )}
 
