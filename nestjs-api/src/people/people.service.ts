@@ -206,7 +206,7 @@ export class PeopleService {
   async getFamilyTree(personId: number): Promise<People[]> {
     // Get all people with their relations - force fresh data
     const allPeople = await this.peopleRepository.find({
-      relations: ['father', 'spouse', 'children', 'familyBranch'],
+      relations: ['father', 'spouse', 'children', 'familyBranch', 'user'],
       cache: false, // Disable cache to get fresh data
     });
 

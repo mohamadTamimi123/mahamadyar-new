@@ -153,7 +153,7 @@ let PeopleService = class PeopleService {
     }
     async getFamilyTree(personId) {
         const allPeople = await this.peopleRepository.find({
-            relations: ['father', 'spouse', 'children', 'familyBranch'],
+            relations: ['father', 'spouse', 'children', 'familyBranch', 'user'],
             cache: false,
         });
         console.log('=== FAMILY TREE DEBUG ===');

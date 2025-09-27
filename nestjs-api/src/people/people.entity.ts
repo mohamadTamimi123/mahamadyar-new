@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, OneToOne } from 'typeorm';
 import { Photo } from '../photo/photo.entity';
 import { FamilyBranch } from '../family-branch/family-branch.entity';
+import { User } from '../user/user.entity';
 
 @Entity('people')
 export class People {
@@ -76,6 +77,9 @@ export class People {
   @JoinColumn({ name: 'family_branch_id' })
   familyBranch: FamilyBranch;
 
+  // User relationship (reverse of OneToOne in User entity)
+  @OneToOne(() => User, user => user.people, { nullable: true })
+  user: User;
 
   @CreateDateColumn()
   createdAt: Date;

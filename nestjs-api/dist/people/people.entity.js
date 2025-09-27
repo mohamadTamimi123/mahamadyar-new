@@ -13,6 +13,7 @@ exports.People = void 0;
 const typeorm_1 = require("typeorm");
 const photo_entity_1 = require("../photo/photo.entity");
 const family_branch_entity_1 = require("../family-branch/family-branch.entity");
+const user_entity_1 = require("../user/user.entity");
 let People = class People {
     id;
     name;
@@ -35,6 +36,7 @@ let People = class People {
     spouseOf;
     photos;
     familyBranch;
+    user;
     createdAt;
     updatedAt;
 };
@@ -126,6 +128,10 @@ __decorate([
     (0, typeorm_1.JoinColumn)({ name: 'family_branch_id' }),
     __metadata("design:type", family_branch_entity_1.FamilyBranch)
 ], People.prototype, "familyBranch", void 0);
+__decorate([
+    (0, typeorm_1.OneToOne)(() => user_entity_1.User, user => user.people, { nullable: true }),
+    __metadata("design:type", user_entity_1.User)
+], People.prototype, "user", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

@@ -8,6 +8,7 @@ interface FamilyMember {
   id: number;
   name: string;
   last_name?: string;
+  registration_code?: string;
   father?: { name: string };
   spouse?: { name: string };
   children?: FamilyMember[];
@@ -18,6 +19,10 @@ interface FamilyMember {
   city?: string;
   birth_date?: string;
   profile_completed: boolean;
+  user?: {
+    id: number;
+    email: string;
+  };
 }
 
 export default function FamilyPage() {
@@ -328,6 +333,7 @@ export default function FamilyPage() {
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام خانوادگی</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام پدر</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نسبت</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">کد ثبت‌نام</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">شغل</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">محل سکونت</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">وضعیت</th>
@@ -345,6 +351,15 @@ export default function FamilyPage() {
                           {getRelationship(member, currentUser)}
                         </span>
                       </td>
+                      <td className="py-3 px-4 text-gray-600">
+                        {member.user ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            ثبت‌نام شده
+                          </span>
+                        ) : (
+                          <span className="font-mono text-sm text-gray-900">{member.registration_code || '-'}</span>
+                        )}
+                      </td>
                       <td className="py-3 px-4 text-gray-600">{member.job || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">
                         {member.city && member.country ? `${member.city}, ${member.country}` : '-'}
@@ -360,6 +375,16 @@ export default function FamilyPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center space-x-2">
+                          {!member.user && (
+                            <button 
+                              className="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"
+                              title="تکمیل پروفایل"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                              </svg>
+                            </button>
+                          )}
                           <button 
                             className="p-2 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 rounded-lg transition-colors"
                             title="ویرایش"

@@ -1,5 +1,6 @@
 import { Photo } from '../photo/photo.entity';
 import { FamilyBranch } from '../family-branch/family-branch.entity';
+import { User } from '../user/user.entity';
 export declare class People {
     id: number;
     name: string;
@@ -22,6 +23,7 @@ export declare class People {
     spouseOf: People[];
     photos: Photo[];
     familyBranch: FamilyBranch;
+    user: User;
     createdAt: Date;
     updatedAt: Date;
 }
