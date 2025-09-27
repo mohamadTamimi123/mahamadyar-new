@@ -25,7 +25,8 @@ let OtpService = class OtpService {
     }
     async validateRegistrationCode(registrationCode) {
         const people = await this.peopleRepository.findOne({
-            where: { registration_code: registrationCode }
+            where: { registration_code: registrationCode },
+            relations: ['father']
         });
         if (!people) {
             return { valid: false };

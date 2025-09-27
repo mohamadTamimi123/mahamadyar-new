@@ -22,7 +22,7 @@ export declare class AuthController {
         people: {
             name: string;
             last_name: string;
-            father_name: any;
+            father_name: string;
         };
         otp: string | null;
         message?: undefined;
