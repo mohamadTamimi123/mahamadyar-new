@@ -57,10 +57,14 @@ export default function FamilyPage() {
 
   // Close dropdowns when clicking outside
   useEffect(() => {
-    const handleClickOutside = () => {
-      setShowCountryDropdown(false);
-      setShowCityDropdown(false);
-      setShowFatherDropdown(false);
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // Don't close if clicking inside dropdown containers
+      if (!target.closest('.country-dropdown') && !target.closest('.city-dropdown') && !target.closest('.father-dropdown')) {
+        setShowCountryDropdown(false);
+        setShowCityDropdown(false);
+        setShowFatherDropdown(false);
+      }
     };
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
@@ -78,7 +82,10 @@ export default function FamilyPage() {
       
       if (response.ok) {
         const data = await response.json();
+        console.log('All people loaded:', data);
         setAllPeople(data);
+      } else {
+        console.error('Failed to load people:', response.status);
       }
     } catch (error) {
       console.error('Error loading all people:', error);
@@ -211,6 +218,9 @@ export default function FamilyPage() {
   const filteredFathers = allPeople.filter(person => 
     `${person.name} ${person.last_name || ''}`.toLowerCase().includes(fatherSearch.toLowerCase())
   );
+
+  // Debug log
+  console.log('All people:', allPeople.length, 'Filtered fathers:', filteredFathers.length, 'Search:', fatherSearch);
 
   const getRelationship = (member: FamilyMember, currentUser: any): string => {
     // Get current user's people record to determine relationships
@@ -426,7 +436,7 @@ export default function FamilyPage() {
                       {selectedFather || 'انتخاب پدر'}
                     </button>
                     {showFatherDropdown && (
-                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
@@ -507,7 +517,7 @@ export default function FamilyPage() {
                       {selectedCountry || 'انتخاب کشور'}
                     </button>
                     {showCountryDropdown && (
-                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
@@ -566,7 +576,7 @@ export default function FamilyPage() {
                       {selectedCity || 'انتخاب شهر'}
                     </button>
                     {showCityDropdown && form.country && (
-                      <div className="absolute top-full z-10 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
+                      <div className="absolute top-full z-50 mt-1 w-full rounded-lg border border-gray-300 bg-white shadow-lg">
                         <div className="p-2">
                           <input
                             type="text"
