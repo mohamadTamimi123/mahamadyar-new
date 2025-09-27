@@ -37,6 +37,9 @@ export class Photo {
   @Column({ default: true })
   is_active: boolean;
 
+  @Column({ default: false })
+  is_public: boolean;
+
   @Column()
   user_id: number;
 

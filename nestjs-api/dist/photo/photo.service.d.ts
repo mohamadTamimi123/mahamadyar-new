@@ -9,12 +9,14 @@ export interface CreatePhotoDto {
     file_path: string;
     description?: string;
     is_profile_picture?: boolean;
+    is_public?: boolean;
     people_id?: number;
 }
 export interface UpdatePhotoDto {
     description?: string;
     is_profile_picture?: boolean;
     is_active?: boolean;
+    is_public?: boolean;
 }
 export declare class PhotoService {
     private photoRepository;
@@ -31,6 +33,8 @@ export declare class PhotoService {
     getPhotosByPeople(peopleId: number): Promise<Photo[]>;
     createForPeople(createPhotoDto: CreatePhotoDto, userId: number, peopleId: number): Promise<Photo>;
     findPublicPhoto(id: number): Promise<Photo | null>;
+    getPublicPhotos(): Promise<Photo[]>;
+    getUserPublicPhotos(userId: number): Promise<Photo[]>;
     ensureUploadDir(): Promise<string>;
     generateUniqueFilename(originalName: string): string;
 }

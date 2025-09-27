@@ -30,7 +30,7 @@ export class PhotoController {
   @UseInterceptors(FileInterceptor('file'))
   async uploadPhoto(
     @UploadedFile() file: Express.Multer.File,
-    @Body() body: { description?: string; is_profile_picture?: string; people_id?: string },
+    @Body() body: { description?: string; is_profile_picture?: string; is_public?: string; people_id?: string },
     @Request() req: any,
   ) {
     if (!file) {
@@ -64,6 +64,7 @@ export class PhotoController {
       file_path: filePath,
       description: body.description,
       is_profile_picture: body.is_profile_picture === 'true',
+      is_public: body.is_public === 'true',
       people_id: body.people_id ? parseInt(body.people_id) : undefined,
     };
 
@@ -121,6 +122,16 @@ export class PhotoController {
     return this.photoService.getPhotosByPeople(+peopleId);
   }
 
+  @Get('public')
+  async getPublicPhotos(@Request() req: any) {
+    return this.photoService.getUserPublicPhotos(req.user.id);
+  }
+
+  @Get('gallery')
+  async getGalleryPhotos(@Request() req: any) {
+    return this.photoService.findAllByUser(req.user.id);
+  }
+
 }
 
 // Public endpoints (no authentication required)
@@ -146,6 +157,11 @@ export class PublicPhotoController {
     
     const fileStream = fs.createReadStream(photo.file_path);
     fileStream.pipe(res);
+  }
+
+  @Get('gallery')
+  async getPublicGallery() {
+    return this.photoService.getPublicPhotos();
   }
 }
 

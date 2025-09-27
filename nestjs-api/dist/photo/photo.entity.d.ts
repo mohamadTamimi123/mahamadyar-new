@@ -12,6 +12,7 @@ export declare class Photo {
     url: string;
     is_profile_picture: boolean;
     is_active: boolean;
+    is_public: boolean;
     user_id: number;
     people_id: number;
     user: User;

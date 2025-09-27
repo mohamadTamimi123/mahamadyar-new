@@ -14,6 +14,7 @@ export interface CreatePhotoDto {
   file_path: string;
   description?: string;
   is_profile_picture?: boolean;
+  is_public?: boolean;
   people_id?: number;
 }
 
@@ -21,6 +22,7 @@ export interface UpdatePhotoDto {
   description?: string;
   is_profile_picture?: boolean;
   is_active?: boolean;
+  is_public?: boolean;
 }
 
 @Injectable()
@@ -156,8 +158,23 @@ export class PhotoService {
 
   async findPublicPhoto(id: number): Promise<Photo | null> {
     return this.photoRepository.findOne({
-      where: { id, is_active: true },
+      where: { id, is_active: true, is_public: true },
       relations: ['user'],
+    });
+  }
+
+  async getPublicPhotos(): Promise<Photo[]> {
+    return this.photoRepository.find({
+      where: { is_active: true, is_public: true },
+      relations: ['user'],
+      order: { created_at: 'DESC' },
+    });
+  }
+
+  async getUserPublicPhotos(userId: number): Promise<Photo[]> {
+    return this.photoRepository.find({
+      where: { user_id: userId, is_active: true, is_public: true },
+      order: { created_at: 'DESC' },
     });
   }
 

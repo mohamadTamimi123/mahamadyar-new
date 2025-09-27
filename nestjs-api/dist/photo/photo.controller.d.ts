@@ -7,6 +7,7 @@ export declare class PhotoController {
     uploadPhoto(file: Express.Multer.File, body: {
         description?: string;
         is_profile_picture?: string;
+        is_public?: string;
         people_id?: string;
     }, req: any): Promise<import("./photo.entity").Photo>;
     findAll(req: any): Promise<import("./photo.entity").Photo[]>;
@@ -18,11 +19,14 @@ export declare class PhotoController {
     }>;
     getPhotoFile(id: string, req: any, res: Response): Promise<void>;
     getPhotosByPeople(peopleId: string, req: any): Promise<import("./photo.entity").Photo[]>;
+    getPublicPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
+    getGalleryPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
 }
 export declare class PublicPhotoController {
     private readonly photoService;
     constructor(photoService: PhotoService);
     getPublicPhotoFile(id: string, res: Response): Promise<void>;
+    getPublicGallery(): Promise<import("./photo.entity").Photo[]>;
 }
 export declare class AdminPhotoController {
     private readonly photoService;

@@ -150,8 +150,21 @@ let PhotoService = class PhotoService {
     }
     async findPublicPhoto(id) {
         return this.photoRepository.findOne({
-            where: { id, is_active: true },
+            where: { id, is_active: true, is_public: true },
             relations: ['user'],
+        });
+    }
+    async getPublicPhotos() {
+        return this.photoRepository.find({
+            where: { is_active: true, is_public: true },
+            relations: ['user'],
+            order: { created_at: 'DESC' },
+        });
+    }
+    async getUserPublicPhotos(userId) {
+        return this.photoRepository.find({
+            where: { user_id: userId, is_active: true, is_public: true },
+            order: { created_at: 'DESC' },
         });
     }
     async ensureUploadDir() {

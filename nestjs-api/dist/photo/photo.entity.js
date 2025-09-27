@@ -25,6 +25,7 @@ let Photo = class Photo {
     url;
     is_profile_picture;
     is_active;
+    is_public;
     user_id;
     people_id;
     user;
@@ -77,6 +78,10 @@ __decorate([
     (0, typeorm_1.Column)({ default: true }),
     __metadata("design:type", Boolean)
 ], Photo.prototype, "is_active", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], Photo.prototype, "is_public", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", Number)

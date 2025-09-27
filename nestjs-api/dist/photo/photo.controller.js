@@ -81,6 +81,7 @@ let PhotoController = class PhotoController {
             file_path: filePath,
             description: body.description,
             is_profile_picture: body.is_profile_picture === 'true',
+            is_public: body.is_public === 'true',
             people_id: body.people_id ? parseInt(body.people_id) : undefined,
         };
         const peopleId = body.people_id ? parseInt(body.people_id) : undefined;
@@ -114,6 +115,12 @@ let PhotoController = class PhotoController {
     }
     async getPhotosByPeople(peopleId, req) {
         return this.photoService.getPhotosByPeople(+peopleId);
+    }
+    async getPublicPhotos(req) {
+        return this.photoService.getUserPublicPhotos(req.user.id);
+    }
+    async getGalleryPhotos(req) {
+        return this.photoService.findAllByUser(req.user.id);
     }
 };
 exports.PhotoController = PhotoController;
@@ -183,6 +190,20 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PhotoController.prototype, "getPhotosByPeople", null);
+__decorate([
+    (0, common_1.Get)('public'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getPublicPhotos", null);
+__decorate([
+    (0, common_1.Get)('gallery'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getGalleryPhotos", null);
 exports.PhotoController = PhotoController = __decorate([
     (0, common_1.Controller)('photos'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
@@ -207,6 +228,9 @@ let PublicPhotoController = class PublicPhotoController {
         const fileStream = fs.createReadStream(photo.file_path);
         fileStream.pipe(res);
     }
+    async getPublicGallery() {
+        return this.photoService.getPublicPhotos();
+    }
 };
 exports.PublicPhotoController = PublicPhotoController;
 __decorate([
@@ -217,6 +241,12 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PublicPhotoController.prototype, "getPublicPhotoFile", null);
+__decorate([
+    (0, common_1.Get)('gallery'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], PublicPhotoController.prototype, "getPublicGallery", null);
 exports.PublicPhotoController = PublicPhotoController = __decorate([
     (0, common_1.Controller)('photos'),
     __metadata("design:paramtypes", [photo_service_1.PhotoService])
