@@ -243,7 +243,7 @@ export default function CompleteProfilePage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full min-h-screen">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto w-full">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">تکمیل پروفایل</h1>
         <p className="mt-1 text-sm text-gray-600">
@@ -265,7 +265,7 @@ export default function CompleteProfilePage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6 w-full">
+      <form id="profile-form" onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
 
  {/* Profile Photo */}
     <div className="bg-white rounded-xl border p-6">
@@ -579,24 +579,26 @@ export default function CompleteProfilePage() {
           </div>
         </div>
 
-        {/* Submit Buttons */}
-        <div className="flex items-center justify-end space-x-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-          >
-            انصراف
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {saving ? 'در حال ذخیره...' : 'ذخیره پروفایل'}
-          </button>
-        </div>
       </form>
+
+      {/* Submit Buttons */}
+      <div className="flex items-center justify-end space-x-3 mt-6">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+        >
+          انصراف
+        </button>
+        <button
+          type="submit"
+          form="profile-form"
+          disabled={saving}
+          className="px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50"
+        >
+          {saving ? 'در حال ذخیره...' : 'ذخیره پروفایل'}
+        </button>
+      </div>
     </div>
   );
 }
