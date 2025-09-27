@@ -33,18 +33,45 @@ export default function AdminServicesPage() {
       setLoading(true);
       const startTime = Date.now();
       const res = await fetch(`${apiBase}/countries/stats`);
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
       const data = await res.json();
       const responseTime = Date.now() - startTime;
       
-      setStats(data);
-      setLastUpdate(new Date().toLocaleString('fa-IR'));
+      // Ensure the data has the expected structure
+      const normalizedData = {
+        countriesCount: data.countriesCount || 0,
+        citiesCount: data.citiesCount || 0,
+        countriesWithCities: data.countriesWithCities || 0,
+        averageCitiesPerCountry: data.averageCitiesPerCountry || 0,
+        servicesStatus: data.servicesStatus || {
+          countriesService: false,
+          citiesService: false,
+          countriesNowAPI: false
+        },
+        responseTime: responseTime
+      };
       
-      // Store response time for display
-      if (data.servicesStatus) {
-        data.responseTime = responseTime;
-      }
+      setStats(normalizedData);
+      setLastUpdate(new Date().toLocaleString('fa-IR'));
     } catch (error) {
       console.error('Error loading stats:', error);
+      // Set default stats on error
+      setStats({
+        countriesCount: 0,
+        citiesCount: 0,
+        countriesWithCities: 0,
+        averageCitiesPerCountry: 0,
+        servicesStatus: {
+          countriesService: false,
+          citiesService: false,
+          countriesNowAPI: false
+        },
+        responseTime: 0
+      });
     } finally {
       setLoading(false);
     }
@@ -63,9 +90,9 @@ export default function AdminServicesPage() {
     return [
       {
         name: 'سرویس کشورها',
-        status: stats.servicesStatus.countriesService ? 'active' : 'inactive',
-        description: stats.servicesStatus.countriesService 
-          ? `فعال - ${stats.countriesCount} کشور در دیتابیس` 
+        status: stats.servicesStatus?.countriesService ? 'active' : 'inactive',
+        description: stats.servicesStatus?.countriesService 
+          ? `فعال - ${stats.countriesCount || 0} کشور در دیتابیس` 
           : 'غیرفعال - هیچ کشوری در دیتابیس وجود ندارد',
         lastChecked: lastUpdate,
         responseTime: stats.responseTime
@@ -79,8 +106,8 @@ export default function AdminServicesPage() {
       },
       {
         name: 'CountriesNow API',
-        status: stats.servicesStatus.countriesNowAPI ? 'active' : 'error',
-        description: stats.servicesStatus.countriesNowAPI 
+        status: stats.servicesStatus?.countriesNowAPI ? 'active' : 'error',
+        description: stats.servicesStatus?.countriesNowAPI 
           ? 'فعال - API در دسترس و پاسخگو' 
           : 'خطا - API غیرقابل دسترس یا پاسخگو نیست',
         lastChecked: lastUpdate,
