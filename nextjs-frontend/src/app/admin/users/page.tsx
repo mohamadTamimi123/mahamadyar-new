@@ -30,7 +30,7 @@ export default function AdminUsersPage() {
         throw new Error('لطفاً ابتدا وارد شوید');
       }
       
-      const res = await fetch(`${apiBase}/users`, { 
+      const res = await fetch(`${apiBase}/admin/users`, { 
         headers: { 
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -63,7 +63,7 @@ export default function AdminUsersPage() {
         throw new Error('لطفاً ابتدا وارد شوید');
       }
       
-      const res = await fetch(`${apiBase}/users/${userId}`, {
+      const res = await fetch(`${apiBase}/admin/users/${userId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });

@@ -448,7 +448,7 @@ export class PeopleService {
     const photo = this.photoRepository.create({
       people_id: personId,
       url: `/uploads/${file.filename}`,
-      caption: caption || null,
+      caption: caption || undefined,
       filename: file.filename,
       original_name: file.originalname,
       mime_type: file.mimetype,
