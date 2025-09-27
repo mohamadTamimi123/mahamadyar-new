@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://72.60.81.203:5000';
 
@@ -26,6 +27,7 @@ interface FamilyMember {
 }
 
 export default function FamilyPage() {
+  const router = useRouter();
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [allPeople, setAllPeople] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -377,7 +379,7 @@ export default function FamilyPage() {
                         <div className="flex items-center space-x-2">
                           {!member.profile_completed && (
                             <button 
-                              onClick={() => window.open(`/dashboard/complete-profile?id=${member.id}`, '_blank')}
+                              onClick={() => router.push(`/dashboard/complete-profile?id=${member.id}`)}
                               className="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"
                               title="تکمیل پروفایل"
                             >

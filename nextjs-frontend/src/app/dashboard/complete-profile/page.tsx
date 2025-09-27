@@ -124,7 +124,7 @@ export default function CompleteProfilePage() {
       setSuccess('پروفایل با موفقیت تکمیل شد');
       setTimeout(() => {
         router.push('/dashboard/family');
-      }, 2000);
+      }, 1500);
       
     } catch (err: any) {
       console.error('Error saving profile:', err);
@@ -157,10 +157,10 @@ export default function CompleteProfilePage() {
           <h2 className="text-xl font-semibold text-gray-900 mb-2">خطا</h2>
           <p className="text-gray-600 mb-4">{error}</p>
           <button 
-            onClick={() => router.push('/dashboard/family')}
+            onClick={() => router.back()}
             className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
           >
-            بازگشت به خانواده
+            بازگشت
           </button>
         </div>
       </div>
@@ -325,7 +325,7 @@ export default function CompleteProfilePage() {
         <div className="flex items-center justify-end space-x-3">
           <button
             type="button"
-            onClick={() => router.push('/dashboard/family')}
+            onClick={() => router.back()}
             className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
           >
             انصراف
