@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 
 const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://72.60.81.203:5000';
 
@@ -36,6 +38,14 @@ export default function CompleteProfilePage() {
     death_date: ''
   });
 
+  // Image crop states
+  const [imgSrc, setImgSrc] = useState('');
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const [croppedImageUrl, setCroppedImageUrl] = useState('');
+  const imgRef = useRef<HTMLImageElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
     if (personId) {
       loadPerson();
@@ -44,6 +54,71 @@ export default function CompleteProfilePage() {
       setLoading(false);
     }
   }, [personId]);
+
+  // Image crop functions
+  const onSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setCrop(undefined);
+      const reader = new FileReader();
+      reader.addEventListener('load', () => setImgSrc(reader.result?.toString() || ''));
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  };
+
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { width, height } = e.currentTarget;
+    const cropSize = Math.min(width, height) * 0.8;
+    setCrop({
+      unit: 'px',
+      x: (width - cropSize) / 2,
+      y: (height - cropSize) / 2,
+      width: cropSize,
+      height: cropSize,
+    });
+  };
+
+  const onCropComplete = (crop: PixelCrop) => {
+    setCompletedCrop(crop);
+  };
+
+  const generateDownload = (canvas: HTMLCanvasElement, crop: PixelCrop) => {
+    if (!crop || !canvas) {
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+
+    const scaleX = imgRef.current?.naturalWidth! / imgRef.current?.offsetWidth!;
+    const scaleY = imgRef.current?.naturalHeight! / imgRef.current?.offsetHeight!;
+
+    canvas.width = crop.width;
+    canvas.height = crop.height;
+
+    ctx.drawImage(
+      imgRef.current!,
+      crop.x * scaleX,
+      crop.y * scaleY,
+      crop.width * scaleX,
+      crop.height * scaleY,
+      0,
+      0,
+      crop.width,
+      crop.height
+    );
+
+    const croppedImageUrl = canvas.toDataURL('image/jpeg', 0.9);
+    setCroppedImageUrl(croppedImageUrl);
+    setForm({ ...form, profile_photo: croppedImageUrl });
+  };
+
+  useEffect(() => {
+    if (completedCrop && previewCanvasRef.current && imgRef.current) {
+      generateDownload(previewCanvasRef.current, completedCrop);
+    }
+  }, [completedCrop]);
 
   const loadPerson = async () => {
     try {
@@ -240,27 +315,92 @@ export default function CompleteProfilePage() {
         {/* Profile Photo */}
         <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">عکس پروفایل</h2>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">آدرس عکس</label>
-            <input
-              type="url"
-              value={form.profile_photo}
-              onChange={(e) => setForm({...form, profile_photo: e.target.value})}
-              placeholder="https://example.com/photo.jpg"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            />
-            {form.profile_photo && (
-              <div className="mt-3">
+          <div className="space-y-4">
+            {/* File Upload */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">انتخاب عکس</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={onSelectFile}
+                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+              />
+            </div>
+
+            {/* Image Crop Area */}
+            {imgSrc && (
+              <div className="space-y-4">
+                <div className="flex justify-center">
+                  <ReactCrop
+                    crop={crop}
+                    onChange={(_, percentCrop) => setCrop(percentCrop)}
+                    onComplete={onCropComplete}
+                    aspect={1}
+                    circularCrop
+                  >
+                    <img
+                      ref={imgRef}
+                      alt="Crop me"
+                      src={imgSrc}
+                      onLoad={onImageLoad}
+                      className="max-w-full max-h-96"
+                    />
+                  </ReactCrop>
+                </div>
+
+                {/* Preview */}
+                {croppedImageUrl && (
+                  <div className="flex flex-col items-center space-y-2">
+                    <label className="text-sm font-medium text-gray-700">پیش‌نمایش:</label>
+                    <div className="relative">
+                      <img
+                        src={croppedImageUrl}
+                        alt="Cropped preview"
+                        className="w-32 h-32 rounded-full object-cover border-4 border-indigo-200"
+                      />
+                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Hidden Canvas */}
+                <canvas
+                  ref={previewCanvasRef}
+                  style={{ display: 'none' }}
+                />
+              </div>
+            )}
+
+            {/* Current Photo Display */}
+            {!imgSrc && form.profile_photo && (
+              <div className="flex flex-col items-center space-y-2">
+                <label className="text-sm font-medium text-gray-700">عکس فعلی:</label>
                 <img 
                   src={form.profile_photo} 
-                  alt="Profile preview" 
-                  className="w-24 h-24 rounded-full object-cover border-2 border-gray-200"
+                  alt="Current profile" 
+                  className="w-32 h-32 rounded-full object-cover border-4 border-gray-200"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
                 />
               </div>
             )}
+
+            {/* Manual URL Input */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">یا آدرس عکس</label>
+              <input
+                type="url"
+                value={form.profile_photo}
+                onChange={(e) => setForm({...form, profile_photo: e.target.value})}
+                placeholder="https://example.com/photo.jpg"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
           </div>
         </div>
 
