@@ -243,7 +243,7 @@ export default function CompleteProfilePage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full">
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full min-h-screen">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">تکمیل پروفایل</h1>
         <p className="mt-1 text-sm text-gray-600">

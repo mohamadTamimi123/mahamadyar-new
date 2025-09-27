@@ -377,7 +377,7 @@ export default function FamilyPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center space-x-2">
-                          {!member.profile_completed && (
+                        
                             <button 
                               onClick={() => router.push(`/dashboard/complete-profile?id=${member.id}`)}
                               className="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"
@@ -387,7 +387,7 @@ export default function FamilyPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                               </svg>
                             </button>
-                          )}
+                     
                           <button 
                             className="p-2 text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 rounded-lg transition-colors"
                             title="ویرایش"
