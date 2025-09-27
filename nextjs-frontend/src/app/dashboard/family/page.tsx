@@ -1,4 +1,53 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+
 export default function FamilyPage() {
+  const [familyMembers, setFamilyMembers] = useState([
+    {
+      id: 1,
+      name: 'احمد محمدی',
+      last_name: 'احمدی',
+      father_name: 'محمد',
+      relationship: 'پدر',
+      phone: '09123456789',
+      email: 'ahmad@example.com',
+      status: 'فعال'
+    },
+    {
+      id: 2,
+      name: 'فاطمه محمدی',
+      last_name: 'احمدی',
+      father_name: 'محمد',
+      relationship: 'مادر',
+      phone: '09123456790',
+      email: 'fateme@example.com',
+      status: 'فعال'
+    },
+    {
+      id: 3,
+      name: 'علی محمدی',
+      last_name: 'احمدی',
+      father_name: 'احمد',
+      relationship: 'پسر',
+      phone: '09123456791',
+      email: 'ali@example.com',
+      status: 'فعال'
+    },
+    {
+      id: 4,
+      name: 'زهرا محمدی',
+      last_name: 'احمدی',
+      father_name: 'احمد',
+      relationship: 'دختر',
+      phone: '09123456792',
+      email: 'zahra@example.com',
+      status: 'غیرفعال'
+    }
+  ]);
+
+  const [loading, setLoading] = useState(false);
+
   return (
     <div className="p-6">
       <div className="mb-6">
@@ -8,19 +57,64 @@ export default function FamilyPage() {
 
       <div className="grid grid-cols-1 gap-6">
         <div className="rounded-xl border p-6 bg-white">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-semibold">اعضای خانواده</h2>
             <button className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
               افزودن عضو جدید
             </button>
           </div>
-          <div className="text-center py-8 text-gray-500">
-            <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <p>هنوز عضوی اضافه نشده است</p>
+          
+          {/* Family Members Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-200">
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">نام</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">نام خانوادگی</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">نام پدر</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">نسبت</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">تلفن</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">ایمیل</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">وضعیت</th>
+                  <th className="text-right py-3 px-4 font-medium text-gray-700">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {familyMembers.map((member) => (
+                  <tr key={member.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-3 px-4 text-gray-900">{member.name}</td>
+                    <td className="py-3 px-4 text-gray-600">{member.last_name}</td>
+                    <td className="py-3 px-4 text-gray-600">{member.father_name}</td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        {member.relationship}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-gray-600">{member.phone}</td>
+                    <td className="py-3 px-4 text-gray-600">{member.email}</td>
+                    <td className="py-3 px-4">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        member.status === 'فعال' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-red-100 text-red-800'
+                      }`}>
+                        {member.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center space-x-2">
+                        <button className="text-indigo-600 hover:text-indigo-900 text-sm">
+                          ویرایش
+                        </button>
+                        <button className="text-red-600 hover:text-red-900 text-sm">
+                          حذف
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
