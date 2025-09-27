@@ -20,6 +20,7 @@ type Stats = {
     citiesService: boolean;
     countriesNowAPI: boolean;
   };
+  responseTime?: number;
 };
 
 export default function AdminServicesPage() {
@@ -154,8 +155,6 @@ export default function AdminServicesPage() {
     }
   };
 
-  const services = getServiceStatus();
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -195,7 +194,7 @@ export default function AdminServicesPage() {
 
       {/* Services Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {services.map((service, index) => (
+        {getServiceStatus().map((service, index) => (
           <div key={index} className={`rounded-xl border p-6 shadow-sm ${getStatusColor(service.status)}`}>
             <div className="flex items-start justify-between">
               <div className="flex-1">
