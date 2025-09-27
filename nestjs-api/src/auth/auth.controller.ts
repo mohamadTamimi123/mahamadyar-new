@@ -32,6 +32,7 @@ export class AuthController {
       people: {
         name: result.people.name,
         last_name: result.people.last_name,
+        father_name: result.people.father_name,
       },
       // For development - remove in production
       otp: this.otpService.getOtpForTesting(sessionId),
