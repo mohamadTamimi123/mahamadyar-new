@@ -12,7 +12,11 @@ export class UserController {
   @UseGuards(JwtAuthGuard)
   @Get('profile')
   async getProfile(@Request() req): Promise<User> {
-    return this.userService.findOne(req.user.id);
+    const user = await this.userService.findOne(req.user.id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
   }
 
   @UseGuards(JwtAuthGuard)

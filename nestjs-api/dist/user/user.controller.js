@@ -22,7 +22,11 @@ let UserController = class UserController {
         this.userService = userService;
     }
     async getProfile(req) {
-        return this.userService.findOne(req.user.id);
+        const user = await this.userService.findOne(req.user.id);
+        if (!user) {
+            throw new common_1.NotFoundException('User not found');
+        }
+        return user;
     }
     async updateProfile(req, userData) {
         return this.userService.update(req.user.id, userData);
