@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 
 type Photo = {
   id: number;
@@ -33,7 +35,116 @@ export default function GalleryPage() {
     is_profile_picture: false
   });
 
+  // Crop functionality
+  const [crop, setCrop] = useState<Crop>();
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
+  const [imgSrc, setImgSrc] = useState('');
+  const [showCropModal, setShowCropModal] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
+
+  // Crop utility functions
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    const { width, height } = e.currentTarget;
+    const crop = centerCrop(
+      makeAspectCrop(
+        {
+          unit: '%',
+          width: 90,
+        },
+        1,
+        width,
+        height
+      ),
+      width,
+      height
+    );
+    setCrop(crop);
+  }
+
+  function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
+    if (e.target.files && e.target.files.length > 0) {
+      setCrop(undefined);
+      const reader = new FileReader();
+      reader.addEventListener('load', () => {
+        setImgSrc(reader.result?.toString() || '');
+        setShowCropModal(true);
+      });
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  }
+
+  function getCroppedImg(
+    image: HTMLImageElement,
+    canvas: HTMLCanvasElement,
+    crop: PixelCrop
+  ): Promise<Blob | null> {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('No 2d context');
+    }
+
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
+    const pixelRatio = window.devicePixelRatio;
+
+    canvas.width = Math.floor(crop.width * scaleX * pixelRatio);
+    canvas.height = Math.floor(crop.height * scaleY * pixelRatio);
+
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.drawImage(
+      image,
+      Math.floor(crop.x * scaleX),
+      Math.floor(crop.y * scaleY),
+      Math.floor(crop.width * scaleX),
+      Math.floor(crop.height * scaleY),
+      0,
+      0,
+      Math.floor(crop.width * scaleX),
+      Math.floor(crop.height * scaleY)
+    );
+
+    return new Promise((resolve) => {
+      canvas.toBlob(
+        (blob) => {
+          resolve(blob);
+        },
+        'image/jpeg',
+        0.9
+      );
+    });
+  }
+
+  async function handleCropComplete() {
+    if (!imgRef.current || !previewCanvasRef.current || !completedCrop) {
+      return;
+    }
+
+    try {
+      const croppedImageBlob = await getCroppedImg(
+        imgRef.current,
+        previewCanvasRef.current,
+        completedCrop
+      );
+
+      if (croppedImageBlob) {
+        const croppedFile = new File([croppedImageBlob], selectedFile?.name || 'cropped-image.jpg', {
+          type: 'image/jpeg',
+        });
+        setSelectedFile(croppedFile);
+        setShowCropModal(false);
+        setShowUploadModal(true);
+      }
+    } catch (error) {
+      console.error('Error cropping image:', error);
+      setSnack({ type: 'error', message: 'خطا در برش عکس' });
+      setTimeout(() => setSnack(null), 3000);
+    }
+  }
 
   async function loadPhotos() {
     try {
@@ -349,7 +460,7 @@ export default function GalleryPage() {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                  onChange={onSelectFile}
                   className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                 />
               </div>
@@ -408,6 +519,71 @@ export default function GalleryPage() {
           </div>
         </div>
       )}
+
+      {/* Crop Modal */}
+      {showCropModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-2xl mx-4">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">برش عکس</h2>
+            
+            <div className="space-y-4">
+              <div className="max-h-96 overflow-hidden rounded-xl">
+                {imgSrc && (
+                  <ReactCrop
+                    crop={crop}
+                    onChange={(_, percentCrop) => setCrop(percentCrop)}
+                    onComplete={(c) => setCompletedCrop(c)}
+                    aspect={1}
+                    minWidth={100}
+                    minHeight={100}
+                  >
+                    <img
+                      ref={imgRef}
+                      alt="Crop me"
+                      src={imgSrc}
+                      style={{ maxHeight: '400px', width: '100%' }}
+                      onLoad={onImageLoad}
+                    />
+                  </ReactCrop>
+                )}
+              </div>
+              
+              <div className="text-sm text-gray-500 text-center">
+                عکس را برش دهید و سپس ادامه دهید
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setShowCropModal(false);
+                  setImgSrc('');
+                  setCrop(undefined);
+                  setCompletedCrop(undefined);
+                }}
+                className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                انصراف
+              </button>
+              <button
+                onClick={handleCropComplete}
+                disabled={!completedCrop}
+                className="flex-1 px-4 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors"
+              >
+                ادامه
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden canvas for cropping */}
+      <canvas
+        ref={previewCanvasRef}
+        style={{
+          display: 'none',
+        }}
+      />
 
       {/* Snackbar */}
       {snack && (
