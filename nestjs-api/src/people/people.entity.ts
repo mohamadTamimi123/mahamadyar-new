@@ -13,6 +13,9 @@ export class People {
   @Column({ nullable: true })
   last_name: string;
 
+  @Column({ nullable: true })
+  father_name: string;
+
   @Column({ unique: true, nullable: true })
   registration_code: string;
 

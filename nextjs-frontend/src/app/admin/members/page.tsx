@@ -27,7 +27,7 @@ export default function AdminMembersPage() {
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [search, setSearch] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
-  const [form, setForm] = useState<{ name: string; last_name?: string; job?: string; country?: string; city?: string; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
+  const [form, setForm] = useState<{ name: string; last_name?: string; father_name?: string; job?: string; country?: string; city?: string; father_id?: number; spouse_id?: number; current_location?: string; family_branch_id?: number }>({ name: '' });
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [selectedCity, setSelectedCity] = useState<string>('');
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
@@ -230,8 +230,8 @@ export default function AdminMembersPage() {
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
             </div>
             <div className="space-y-4">
-              {/* نام و نام خانوادگی */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* نام، نام خانوادگی و نام پدر */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">نام <span className="text-red-500">*</span></label>
                   <input 
@@ -249,6 +249,15 @@ export default function AdminMembersPage() {
                     onChange={(e) => setForm({ ...form, last_name: e.target.value })} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
                     placeholder="نام خانوادگی" 
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">نام پدر</label>
+                  <input 
+                    value={form.father_name || ''} 
+                    onChange={(e) => setForm({ ...form, father_name: e.target.value })} 
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                    placeholder="نام پدر" 
                   />
                 </div>
               </div>
