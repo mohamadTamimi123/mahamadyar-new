@@ -365,7 +365,7 @@ export default function FamilyPage() {
                       <td className="py-3 px-4 text-gray-600">{member.last_name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">{member.father?.name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">
-                        {member.birth_date ? new Date(member.birth_date).toLocaleDateString('fa-IR') : '-'}
+                        {member.birth_date ? new Date(member.birth_date).toDateString() : '-'}
                       </td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
