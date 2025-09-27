@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, IsNull } from 'typeorm';
 import { People } from './people.entity';
+import { User } from '../user/user.entity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 
 @Injectable()
@@ -9,6 +10,8 @@ export class PeopleService {
   constructor(
     @InjectRepository(People)
     private peopleRepository: Repository<People>,
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
     private activityLogService: ActivityLogService,
   ) {}
 
@@ -185,6 +188,21 @@ export class PeopleService {
   }
 
   // Get family tree for a person
+  async getUserFamily(userId: number): Promise<People[]> {
+    // First get the user's people record
+    const user = await this.userRepository.findOne({ 
+      where: { id: userId },
+      relations: ['people']
+    });
+    
+    if (!user || !user.people) {
+      return [];
+    }
+    
+    // Get the family tree for this person
+    return this.getFamilyTree(user.people.id);
+  }
+
   async getFamilyTree(personId: number): Promise<People[]> {
     // Get all people with their relations - force fresh data
     const allPeople = await this.peopleRepository.find({

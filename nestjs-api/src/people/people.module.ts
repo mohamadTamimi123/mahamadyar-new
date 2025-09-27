@@ -5,11 +5,12 @@ import { PeopleService } from './people.service';
 import { FamilyTreeController } from './family-tree.controller';
 import { FamilyTreeService } from './family-tree.service';
 import { People } from './people.entity';
+import { User } from '../user/user.entity';
 import { ActivityLogModule } from '../activity-log/activity-log.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([People]),
+    TypeOrmModule.forFeature([People, User]),
     ActivityLogModule,
   ],
   controllers: [PeopleController, FamilyTreeController],

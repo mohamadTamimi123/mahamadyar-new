@@ -51,6 +51,11 @@ export class PeopleController {
     return this.peopleService.getFamilyTree(id);
   }
 
+  @Get('user/:userId/family')
+  async getUserFamily(@Param('userId', ParseIntPipe) userId: number): Promise<People[]> {
+    return this.peopleService.getUserFamily(userId);
+  }
+
   @Post()
   async create(@Body() peopleData: Partial<People>, @Req() req: any): Promise<People> {
     // Get IP address and user agent

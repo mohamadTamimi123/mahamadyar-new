@@ -55,6 +55,9 @@ let PeopleController = class PeopleController {
     async getFamilyTree(id) {
         return this.peopleService.getFamilyTree(id);
     }
+    async getUserFamily(userId) {
+        return this.peopleService.getUserFamily(userId);
+    }
     async create(peopleData, req) {
         const ipAddress = req.ip || req.connection.remoteAddress;
         const userAgent = req.headers['user-agent'];
@@ -124,6 +127,13 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], PeopleController.prototype, "getFamilyTree", null);
+__decorate([
+    (0, common_1.Get)('user/:userId/family'),
+    __param(0, (0, common_1.Param)('userId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], PeopleController.prototype, "getUserFamily", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Body)()),

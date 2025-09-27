@@ -1,10 +1,12 @@
 import { Repository } from 'typeorm';
 import { People } from './people.entity';
+import { User } from '../user/user.entity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
 export declare class PeopleService {
     private peopleRepository;
+    private userRepository;
     private activityLogService;
-    constructor(peopleRepository: Repository<People>, activityLogService: ActivityLogService);
+    constructor(peopleRepository: Repository<People>, userRepository: Repository<User>, activityLogService: ActivityLogService);
     findAll(): Promise<People[]>;
     findOne(id: number): Promise<People | null>;
     create(peopleData: Partial<People>, ipAddress?: string, userAgent?: string): Promise<People>;
@@ -22,6 +24,7 @@ export declare class PeopleService {
         spouse?: People;
         children: People[];
     }>;
+    getUserFamily(userId: number): Promise<People[]>;
     getFamilyTree(personId: number): Promise<People[]>;
     addSpouse(personId: number, spouseData: {
         name: string;

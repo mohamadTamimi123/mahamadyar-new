@@ -14,6 +14,7 @@ const people_service_1 = require("./people.service");
 const family_tree_controller_1 = require("./family-tree.controller");
 const family_tree_service_1 = require("./family-tree.service");
 const people_entity_1 = require("./people.entity");
+const user_entity_1 = require("../user/user.entity");
 const activity_log_module_1 = require("../activity-log/activity-log.module");
 let PeopleModule = class PeopleModule {
 };
@@ -21,7 +22,7 @@ exports.PeopleModule = PeopleModule;
 exports.PeopleModule = PeopleModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            typeorm_1.TypeOrmModule.forFeature([people_entity_1.People]),
+            typeorm_1.TypeOrmModule.forFeature([people_entity_1.People, user_entity_1.User]),
             activity_log_module_1.ActivityLogModule,
         ],
         controllers: [people_controller_1.PeopleController, family_tree_controller_1.FamilyTreeController],

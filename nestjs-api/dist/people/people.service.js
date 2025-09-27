@@ -17,12 +17,15 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const people_entity_1 = require("./people.entity");
+const user_entity_1 = require("../user/user.entity");
 const activity_log_service_1 = require("../activity-log/activity-log.service");
 let PeopleService = class PeopleService {
     peopleRepository;
+    userRepository;
     activityLogService;
-    constructor(peopleRepository, activityLogService) {
+    constructor(peopleRepository, userRepository, activityLogService) {
         this.peopleRepository = peopleRepository;
+        this.userRepository = userRepository;
         this.activityLogService = activityLogService;
     }
     async findAll() {
@@ -138,6 +141,16 @@ let PeopleService = class PeopleService {
             children: person.children || [],
         };
     }
+    async getUserFamily(userId) {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['people']
+        });
+        if (!user || !user.people) {
+            return [];
+        }
+        return this.getFamilyTree(user.people.id);
+    }
     async getFamilyTree(personId) {
         const allPeople = await this.peopleRepository.find({
             relations: ['father', 'spouse', 'children', 'familyBranch'],
@@ -247,7 +260,9 @@ exports.PeopleService = PeopleService;
 exports.PeopleService = PeopleService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(people_entity_1.People)),
+    __param(1, (0, typeorm_1.InjectRepository)(user_entity_1.User)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         activity_log_service_1.ActivityLogService])
 ], PeopleService);
 //# sourceMappingURL=people.service.js.map
