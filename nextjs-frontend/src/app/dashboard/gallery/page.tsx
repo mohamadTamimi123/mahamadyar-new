@@ -169,7 +169,11 @@ export default function GalleryPage() {
       }
 
       const data = await res.json();
-      setPhotos(Array.isArray(data) ? data : []);
+      // Filter out photos with invalid IDs
+      const validPhotos = Array.isArray(data) 
+        ? data.filter(photo => photo && typeof photo.id === 'number' && !isNaN(photo.id))
+        : [];
+      setPhotos(validPhotos);
     } catch (e: any) {
       setSnack({ type: 'error', message: e.message || 'خطا در بارگیری عکس‌ها' });
       setTimeout(() => setSnack(null), 3000);
@@ -226,13 +230,20 @@ export default function GalleryPage() {
 
   async function deletePhoto(photoId: number) {
     if (!confirm('آیا مطمئن هستید که می‌خواهید این عکس را حذف کنید؟')) return;
-
+    
+    // Validate photo ID
+    if (!photoId || isNaN(photoId)) {
+      setSnack({ type: 'error', message: 'شناسه عکس نامعتبر است' });
+      setTimeout(() => setSnack(null), 3000);
+      return;
+    }
+    
     try {
       const token = localStorage.getItem('token');
       if (!token) {
         throw new Error('لطفاً ابتدا وارد شوید');
       }
-
+      
       const res = await fetch(`${apiBase}/photos/${photoId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
@@ -250,12 +261,19 @@ export default function GalleryPage() {
   }
 
   async function togglePublic(photoId: number, isPublic: boolean) {
+    // Validate photo ID
+    if (!photoId || isNaN(photoId)) {
+      setSnack({ type: 'error', message: 'شناسه عکس نامعتبر است' });
+      setTimeout(() => setSnack(null), 3000);
+      return;
+    }
+    
     try {
       const token = localStorage.getItem('token');
       if (!token) {
         throw new Error('لطفاً ابتدا وارد شوید');
       }
-
+      
       const res = await fetch(`${apiBase}/photos/${photoId}`, {
         method: 'PUT',
         headers: {
