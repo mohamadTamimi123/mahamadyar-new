@@ -22,6 +22,7 @@ interface FamilyMember {
 
 export default function FamilyPage() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+  const [allPeople, setAllPeople] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openAdd, setOpenAdd] = useState(false);
@@ -51,6 +52,7 @@ export default function FamilyPage() {
   useEffect(() => {
     loadFamilyMembers();
     loadCountries();
+    loadAllPeople();
   }, []);
 
   // Close dropdowns when clicking outside
@@ -63,6 +65,25 @@ export default function FamilyPage() {
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
+
+  const loadAllPeople = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${apiBase}/people`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setAllPeople(data);
+      }
+    } catch (error) {
+      console.error('Error loading all people:', error);
+    }
+  };
 
   const loadCountries = async () => {
     try {
@@ -167,6 +188,7 @@ export default function FamilyPage() {
       setSelectedFather('');
       setOpenAdd(false);
       await loadFamilyMembers();
+      await loadAllPeople();
       
     } catch (err: any) {
       console.error('Error adding member:', err);
@@ -186,7 +208,7 @@ export default function FamilyPage() {
     city.toLowerCase().includes(citySearch.toLowerCase())
   );
 
-  const filteredFathers = familyMembers.filter(person => 
+  const filteredFathers = allPeople.filter(person => 
     `${person.name} ${person.last_name || ''}`.toLowerCase().includes(fatherSearch.toLowerCase())
   );
 
