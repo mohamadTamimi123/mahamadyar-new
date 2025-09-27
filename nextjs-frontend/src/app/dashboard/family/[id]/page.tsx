@@ -594,7 +594,3 @@ export default function FamilyMemberProfile() {
     </div>
   );
 }
-      </div>
-    </div>
-  );
-}
