@@ -243,7 +243,7 @@ export default function CompleteProfilePage() {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto w-full">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">تکمیل پروفایل</h1>
         <p className="mt-1 text-sm text-gray-600">
@@ -265,10 +265,10 @@ export default function CompleteProfilePage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 w-full">
 
  {/* Profile Photo */}
- <div className="bg-white rounded-xl border p-6">
+    <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">عکس پروفایل</h2>
           <div className="space-y-4">
             {/* File Upload */}
@@ -288,7 +288,7 @@ export default function CompleteProfilePage() {
             {/* Image Crop Area */}
             {imgSrc && (
               <div className="space-y-4">
-                <div className="flex justify-center">
+                <div className="flex justify-center overflow-hidden">
                   <ReactCrop
                     crop={crop}
                     onChange={(_, percentCrop) => setCrop(percentCrop)}
@@ -301,7 +301,7 @@ export default function CompleteProfilePage() {
                       alt="Crop me"
                       src={imgSrc}
                       onLoad={onImageLoad}
-                      className="max-w-full max-h-96"
+                      className="max-w-full max-h-80 w-auto h-auto"
                     />
                   </ReactCrop>
                 </div>
