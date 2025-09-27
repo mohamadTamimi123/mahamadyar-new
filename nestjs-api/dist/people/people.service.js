@@ -202,7 +202,7 @@ let PeopleService = class PeopleService {
         }
         person.profile_completed = true;
         const savedPerson = await this.peopleRepository.save(person);
-        await this.activityLogService.logActivity(savedPerson.id, 'PROFILE_COMPLETED', `پروفایل ${savedPerson.name} تکمیل شد`, { profile_completed: true });
+        await this.activityLogService.logProfileCompletion(savedPerson.id, updateData);
         return savedPerson;
     }
     async getFamilyTree(personId) {
@@ -295,19 +295,6 @@ let PeopleService = class PeopleService {
         });
         await this.activityLogService.logFamilyMemberAdded(personId, spouse, ipAddress, userAgent);
         return spouse;
-    }
-    async completeProfile(personId, profileData, ipAddress, userAgent) {
-        const person = await this.findOne(personId);
-        if (!person) {
-            throw new common_1.NotFoundException(`Person with ID ${personId} not found`);
-        }
-        const updatedData = {
-            ...profileData,
-            profile_completed: true,
-        };
-        const updatedPerson = await this.update(personId, updatedData);
-        await this.activityLogService.logProfileCompletion(personId, profileData, ipAddress, userAgent);
-        return updatedPerson;
     }
 };
 exports.PeopleService = PeopleService;

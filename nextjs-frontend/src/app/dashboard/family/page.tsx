@@ -375,7 +375,7 @@ export default function FamilyPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center space-x-2">
-                          {!member.user && (
+                          {!member.profile_completed && (
                             <button 
                               onClick={() => window.open(`/dashboard/complete-profile?id=${member.id}`, '_blank')}
                               className="p-2 text-green-600 hover:text-green-900 hover:bg-green-50 rounded-lg transition-colors"

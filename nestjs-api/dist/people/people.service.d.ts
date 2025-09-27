@@ -25,6 +25,17 @@ export declare class PeopleService {
         children: People[];
     }>;
     getUserFamily(userId: number): Promise<People[]>;
+    completeProfile(id: number, updateData: {
+        birth_date?: string;
+        birth_place?: string;
+        job?: string;
+        current_location?: string;
+        profile_photo?: string;
+        spouse_name?: string;
+        spouse_last_name?: string;
+        is_deceased?: boolean;
+        death_date?: string;
+    }): Promise<People>;
     getFamilyTree(personId: number): Promise<People[]>;
     addSpouse(personId: number, spouseData: {
         name: string;

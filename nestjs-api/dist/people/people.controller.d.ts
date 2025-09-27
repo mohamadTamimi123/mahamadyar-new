@@ -15,6 +15,17 @@ export declare class PeopleController {
     }>;
     getFamilyTree(id: number): Promise<People[]>;
     getUserFamily(userId: number): Promise<People[]>;
+    completeProfile(id: number, updateData: {
+        birth_date?: string;
+        birth_place?: string;
+        job?: string;
+        current_location?: string;
+        profile_photo?: string;
+        spouse_name?: string;
+        spouse_last_name?: string;
+        is_deceased?: boolean;
+        death_date?: string;
+    }): Promise<People>;
     create(peopleData: Partial<People>, req: any): Promise<People>;
     update(id: number, peopleData: Partial<People>): Promise<People>;
     remove(id: number): Promise<void>;

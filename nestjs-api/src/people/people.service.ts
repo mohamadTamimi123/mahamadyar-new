@@ -275,11 +275,9 @@ export class PeopleService {
     const savedPerson = await this.peopleRepository.save(person);
 
     // Log activity
-    await this.activityLogService.logActivity(
+    await this.activityLogService.logProfileCompletion(
       savedPerson.id,
-      'PROFILE_COMPLETED',
-      `پروفایل ${savedPerson.name} تکمیل شد`,
-      { profile_completed: true }
+      updateData
     );
 
     return savedPerson;
@@ -421,34 +419,4 @@ export class PeopleService {
     return spouse;
   }
 
-  // Complete profile for a person
-  async completeProfile(personId: number, profileData: {
-    birth_date?: Date;
-    birth_place?: string;
-    job?: string;
-    current_location?: string;
-    profile_photo?: string;
-  }, ipAddress?: string, userAgent?: string): Promise<People> {
-    const person = await this.findOne(personId);
-    if (!person) {
-      throw new NotFoundException(`Person with ID ${personId} not found`);
-    }
-
-    const updatedData = {
-      ...profileData,
-      profile_completed: true,
-    };
-
-    const updatedPerson = await this.update(personId, updatedData);
-
-    // Log the activity
-    await this.activityLogService.logProfileCompletion(
-      personId,
-      profileData,
-      ipAddress,
-      userAgent,
-    );
-
-    return updatedPerson;
-  }
 }

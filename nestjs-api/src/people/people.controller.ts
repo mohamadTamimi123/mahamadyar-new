@@ -109,28 +109,4 @@ export class PeopleController {
     return this.peopleService.addSpouse(id, spouseData, ipAddress, userAgent);
   }
 
-  @Put(':id/complete-profile')
-  async completeProfile(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() profileData: {
-      birth_date?: string;
-      birth_place?: string;
-      job?: string;
-      current_location?: string;
-      profile_photo?: string;
-    },
-    @Req() req: any,
-  ): Promise<People> {
-    // Convert birth_date string to Date if provided
-    const processedData = {
-      ...profileData,
-      birth_date: profileData.birth_date ? new Date(profileData.birth_date) : undefined,
-    };
-    
-    // Get IP address and user agent
-    const ipAddress = req.ip || req.connection.remoteAddress;
-    const userAgent = req.headers['user-agent'];
-    
-    return this.peopleService.completeProfile(id, processedData, ipAddress, userAgent);
-  }
 }
