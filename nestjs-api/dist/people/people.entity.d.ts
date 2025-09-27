@@ -4,7 +4,6 @@ export declare class People {
     id: number;
     name: string;
     last_name: string;
-    father_name: string;
     registration_code: string;
     father_id: number;
     spouse_id: number;
