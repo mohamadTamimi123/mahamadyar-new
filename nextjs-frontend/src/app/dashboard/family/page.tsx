@@ -331,13 +331,13 @@ export default function FamilyPage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-200">
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">عکس</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام خانوادگی</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام پدر</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">تاریخ تولد</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نسبت</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">کد ثبت‌نام</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">شغل</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">محل سکونت</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">وضعیت</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">عملیات</th>
                   </tr>
@@ -345,9 +345,28 @@ export default function FamilyPage() {
                 <tbody>
                   {familyMembers.map((member) => (
                     <tr key={member.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-3 px-4">
+                        {member.profile_photo ? (
+                          <img 
+                            src={member.profile_photo} 
+                            alt={`${member.name} ${member.last_name || ''}`}
+                            className="w-10 h-10 rounded-full object-cover border-2 border-gray-200"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              e.currentTarget.nextElementSibling.style.display = 'flex';
+                            }}
+                          />
+                        ) : null}
+                        <div className={`w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium ${member.profile_photo ? 'hidden' : 'flex'}`}>
+                          {member.name?.charAt(0) || '?'}
+                        </div>
+                      </td>
                       <td className="py-3 px-4 text-gray-900">{member.name}</td>
                       <td className="py-3 px-4 text-gray-600">{member.last_name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">{member.father?.name || '-'}</td>
+                      <td className="py-3 px-4 text-gray-600">
+                        {member.birth_date ? new Date(member.birth_date).toLocaleDateString('fa-IR') : '-'}
+                      </td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                           {getRelationship(member, currentUser)}
@@ -361,10 +380,6 @@ export default function FamilyPage() {
                         ) : (
                           <span className="font-mono text-sm text-gray-900">{member.registration_code || '-'}</span>
                         )}
-                      </td>
-                      <td className="py-3 px-4 text-gray-600">{member.job || '-'}</td>
-                      <td className="py-3 px-4 text-gray-600">
-                        {member.city && member.country ? `${member.city}, ${member.country}` : '-'}
                       </td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
