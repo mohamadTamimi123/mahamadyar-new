@@ -50,7 +50,12 @@ export default function RegisterPage() {
 
       setSessionId(data.sessionId);
       setPeopleInfo(data.people);
-      setForm(prev => ({ ...prev, name: data.people.name }));
+      setForm(prev => ({ 
+        ...prev, 
+        name: data.people.name,
+        last_name: data.people.last_name || '',
+        father_name: data.people.father_name || ''
+      }));
       setStep('personal');
       setSnack({ type: 'success', message: 'کد دعوت معتبر است. لطفاً اطلاعات خود را تکمیل کنید' });
     } catch (err: any) {
@@ -63,7 +68,7 @@ export default function RegisterPage() {
 
   async function submitPersonalInfo(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.name || !form.last_name || !form.father_name || !form.email || !form.password || !form.confirmPassword) {
+    if (!form.email || !form.password || !form.confirmPassword) {
       setSnack({ type: 'error', message: 'لطفاً تمام فیلدهای ضروری را پر کنید' });
       return;
     }
@@ -271,36 +276,33 @@ export default function RegisterPage() {
             
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-sm">نام *</label>
+                <label className="mb-1 block text-sm">نام</label>
                 <input
                   type="text"
                   value={form.name}
-                  onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                  className="w-full rounded-md border px-3 py-2 bg-gray-50 text-gray-600 cursor-not-allowed"
                   placeholder="نام"
-                  required
+                  readOnly
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm">نام خانوادگی *</label>
+                <label className="mb-1 block text-sm">نام خانوادگی</label>
                 <input
                   type="text"
                   value={form.last_name}
-                  onChange={(e) => setForm(prev => ({ ...prev, last_name: e.target.value }))}
-                  className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                  className="w-full rounded-md border px-3 py-2 bg-gray-50 text-gray-600 cursor-not-allowed"
                   placeholder="نام خانوادگی"
-                  required
+                  readOnly
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm">نام پدر *</label>
+                <label className="mb-1 block text-sm">نام پدر</label>
                 <input
                   type="text"
                   value={form.father_name}
-                  onChange={(e) => setForm(prev => ({ ...prev, father_name: e.target.value }))}
-                  className="w-full rounded-md border px-3 py-2 outline-none ring-0 focus:border-indigo-400"
+                  className="w-full rounded-md border px-3 py-2 bg-gray-50 text-gray-600 cursor-not-allowed"
                   placeholder="نام پدر"
-                  required
+                  readOnly
                 />
               </div>
             </div>
