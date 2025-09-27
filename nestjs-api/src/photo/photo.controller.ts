@@ -84,7 +84,11 @@ export class PhotoController {
 
   @Get(':id')
   async findOne(@Param('id') id: string, @Request() req: any) {
-    return this.photoService.findOne(+id, req.user.id);
+    const photoId = parseInt(id);
+    if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    return this.photoService.findOne(photoId, req.user.id);
   }
 
   @Put(':id')
@@ -93,18 +97,30 @@ export class PhotoController {
     @Body() updatePhotoDto: UpdatePhotoDto,
     @Request() req: any,
   ) {
-    return this.photoService.update(+id, updatePhotoDto, req.user.id);
+    const photoId = parseInt(id);
+    if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    return this.photoService.update(photoId, updatePhotoDto, req.user.id);
   }
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Request() req: any) {
-    await this.photoService.remove(+id, req.user.id);
+    const photoId = parseInt(id);
+    if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    await this.photoService.remove(photoId, req.user.id);
     return { message: 'عکس با موفقیت حذف شد' };
   }
 
   @Get('file/:id')
   async getPhotoFile(@Param('id') id: string, @Request() req: any, @Res() res: Response) {
-    const photo = await this.photoService.findOne(+id, req.user.id);
+    const photoId = parseInt(id);
+    if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    const photo = await this.photoService.findOne(photoId, req.user.id);
     
     if (!fs.existsSync(photo.file_path)) {
       throw new BadRequestException('فایل یافت نشد');
@@ -141,7 +157,11 @@ export class PublicPhotoController {
 
   @Get(':id')
   async getPublicPhotoFile(@Param('id') id: string, @Res() res: Response) {
-    const photo = await this.photoService.findPublicPhoto(+id);
+    const photoId = parseInt(id);
+    if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    const photo = await this.photoService.findPublicPhoto(photoId);
     
     if (!photo) {
       throw new BadRequestException('عکس یافت نشد');

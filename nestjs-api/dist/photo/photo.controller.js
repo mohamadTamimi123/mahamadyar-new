@@ -94,17 +94,33 @@ let PhotoController = class PhotoController {
         return this.photoService.getProfilePicture(req.user.id);
     }
     async findOne(id, req) {
-        return this.photoService.findOne(+id, req.user.id);
+        const photoId = parseInt(id);
+        if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        return this.photoService.findOne(photoId, req.user.id);
     }
     async update(id, updatePhotoDto, req) {
-        return this.photoService.update(+id, updatePhotoDto, req.user.id);
+        const photoId = parseInt(id);
+        if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        return this.photoService.update(photoId, updatePhotoDto, req.user.id);
     }
     async remove(id, req) {
-        await this.photoService.remove(+id, req.user.id);
+        const photoId = parseInt(id);
+        if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        await this.photoService.remove(photoId, req.user.id);
         return { message: 'عکس با موفقیت حذف شد' };
     }
     async getPhotoFile(id, req, res) {
-        const photo = await this.photoService.findOne(+id, req.user.id);
+        const photoId = parseInt(id);
+        if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        const photo = await this.photoService.findOne(photoId, req.user.id);
         if (!fs.existsSync(photo.file_path)) {
             throw new common_1.BadRequestException('فایل یافت نشد');
         }
@@ -215,7 +231,11 @@ let PublicPhotoController = class PublicPhotoController {
         this.photoService = photoService;
     }
     async getPublicPhotoFile(id, res) {
-        const photo = await this.photoService.findPublicPhoto(+id);
+        const photoId = parseInt(id);
+        if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        const photo = await this.photoService.findPublicPhoto(photoId);
         if (!photo) {
             throw new common_1.BadRequestException('عکس یافت نشد');
         }
