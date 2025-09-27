@@ -167,7 +167,9 @@ export default function FamilyPage() {
     }
   };
 
-  const handleAddMember = async () => {
+  const handleAddMember = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    
     if (!form.name?.trim()) {
       setError('نام الزامی است');
       return;
@@ -399,13 +401,13 @@ export default function FamilyPage() {
 
       {/* Add Member Modal */}
       {openAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4">
           <div className="w-full max-w-2xl rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold">افزودن عضو جدید</h3>
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
             </div>
-            <div className="space-y-4">
+            <form onSubmit={handleAddMember} className="space-y-4">
               {/* نام، نام خانوادگی و نام پدر */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
@@ -633,13 +635,13 @@ export default function FamilyPage() {
                   placeholder="محل سکونت فعلی" 
                 />
               </div>
-            </div>
+            </form>
             <div className="mt-5 flex items-center justify-end gap-2">
               <button onClick={() => setOpenAdd(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
               <button
-                onClick={handleAddMember}
+                type="submit"
                 disabled={loading}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? 'در حال ذخیره...' : 'ذخیره'}
               </button>
