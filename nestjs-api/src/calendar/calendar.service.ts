@@ -38,6 +38,14 @@ export class CalendarService {
 
   async setCredentials(tokens: any): Promise<void> {
     this.oauth2Client.setCredentials(tokens);
+    
+    // Set up automatic token refresh
+    this.oauth2Client.on('tokens', (newTokens: any) => {
+      if (newTokens.refresh_token) {
+        // Store the new refresh token
+        console.log('New refresh token received');
+      }
+    });
   }
 
   async getCalendarList(): Promise<any[]> {

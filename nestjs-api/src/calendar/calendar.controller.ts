@@ -17,6 +17,12 @@ export class CalendarController {
     return { authUrl };
   }
 
+  @Get('status')
+  async getConnectionStatus(@Request() req): Promise<{ connected: boolean }> {
+    const user = await this.userService.findOne(req.user.id);
+    return { connected: !!user?.calendar_tokens };
+  }
+
   @Post('auth')
   async authenticate(@Body() body: { code: string }, @Request() req): Promise<{ success: boolean; tokens: any }> {
     const tokens = await this.calendarService.getAccessToken(body.code);
@@ -92,10 +98,11 @@ export class CalendarController {
     @Request() req
   ): Promise<{ success: boolean }> {
     const user = await this.userService.findOne(req.user.id);
-    if (user?.calendar_tokens) {
-      await this.calendarService.setCredentials(user.calendar_tokens);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     await this.calendarService.deleteEvent(calendarId, eventId);
     return { success: true };
   }
@@ -103,10 +110,11 @@ export class CalendarController {
   @Post('sync-family-events')
   async syncFamilyEvents(@Body() body: { events: any[] }, @Request() req): Promise<{ success: boolean }> {
     const user = await this.userService.findOne(req.user.id);
-    if (user?.calendar_tokens) {
-      await this.calendarService.setCredentials(user.calendar_tokens);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     await this.calendarService.syncFamilyEvents(body.events);
     return { success: true };
   }

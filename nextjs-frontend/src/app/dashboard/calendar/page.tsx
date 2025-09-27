@@ -28,9 +28,12 @@ export default function CalendarPage() {
   const [todayEvents, setTodayEvents] = useState<Event[]>([]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [googleCalendarConnected, setGoogleCalendarConnected] = useState(false);
+  const [googleEvents, setGoogleEvents] = useState<any[]>([]);
 
   useEffect(() => {
     loadEvents();
+    checkGoogleCalendarStatus();
   }, []);
 
   const loadEvents = async () => {
@@ -77,6 +80,74 @@ export default function CalendarPage() {
       setError(err.message || 'خطا در بارگیری رویدادها');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const checkGoogleCalendarStatus = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${apiBase}/calendar/status`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setGoogleCalendarConnected(data.connected);
+        
+        if (data.connected) {
+          loadGoogleEvents();
+        }
+      }
+    } catch (err) {
+      console.error('Error checking Google Calendar status:', err);
+    }
+  };
+
+  const loadGoogleEvents = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${apiBase}/calendar/events`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setGoogleEvents(data);
+      }
+    } catch (err) {
+      console.error('Error loading Google Calendar events:', err);
+    }
+  };
+
+  const connectGoogleCalendar = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${apiBase}/calendar/auth-url`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        window.open(data.authUrl, '_blank');
+      }
+    } catch (err) {
+      console.error('Error getting Google Calendar auth URL:', err);
+      setError('خطا در اتصال به Google Calendar');
     }
   };
 
@@ -357,6 +428,48 @@ export default function CalendarPage() {
               )}
             </div>
           )}
+
+          {/* Google Calendar Integration */}
+          <div className="bg-white rounded-xl border p-6">
+            <h2 className="text-lg font-semibold mb-4">Google Calendar</h2>
+            {googleCalendarConnected ? (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2 text-green-600">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-sm font-medium">متصل شده</span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  رویدادهای Google Calendar شما نمایش داده می‌شود
+                </p>
+                <button
+                  onClick={loadGoogleEvents}
+                  className="w-full px-3 py-2 text-sm bg-green-100 text-green-700 rounded-lg hover:bg-green-200"
+                >
+                  بروزرسانی رویدادها
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2 text-gray-500">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-sm">متصل نشده</span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  برای همگام‌سازی با Google Calendar اتصال برقرار کنید
+                </p>
+                <button
+                  onClick={connectGoogleCalendar}
+                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  اتصال به Google Calendar
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Quick Actions */}
           <div className="bg-white rounded-xl border p-6">
