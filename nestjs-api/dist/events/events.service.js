@@ -46,35 +46,27 @@ let EventsService = class EventsService {
         const today = new Date();
         const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-        return this.repo.find({
-            where: {
-                date: {
-                    $gte: startOfDay,
-                    $lt: endOfDay
-                }
-            },
-            order: { date: 'ASC' },
-            relations: ['requestedByUser', 'approvedByUser']
-        });
+        return this.repo
+            .createQueryBuilder('event')
+            .leftJoinAndSelect('event.requestedByUser', 'requestedByUser')
+            .leftJoinAndSelect('event.approvedByUser', 'approvedByUser')
+            .where('event.date >= :startOfDay', { startOfDay })
+            .andWhere('event.date < :endOfDay', { endOfDay })
+            .orderBy('event.date', 'ASC')
+            .getMany();
     }
     async generateBirthdayAndDeathEvents() {
         const today = new Date();
         const currentYear = today.getFullYear();
-        const peopleWithBirthdays = await this.peopleRepo.find({
-            where: {
-                birth_date: {
-                    $not: null
-                }
-            }
-        });
-        const deceasedPeople = await this.peopleRepo.find({
-            where: {
-                is_deceased: true,
-                death_date: {
-                    $not: null
-                }
-            }
-        });
+        const peopleWithBirthdays = await this.peopleRepo
+            .createQueryBuilder('people')
+            .where('people.birth_date IS NOT NULL')
+            .getMany();
+        const deceasedPeople = await this.peopleRepo
+            .createQueryBuilder('people')
+            .where('people.is_deceased = :isDeceased', { isDeceased: true })
+            .andWhere('people.death_date IS NOT NULL')
+            .getMany();
         for (const person of peopleWithBirthdays) {
             if (person.birth_date) {
                 const birthDate = new Date(person.birth_date);

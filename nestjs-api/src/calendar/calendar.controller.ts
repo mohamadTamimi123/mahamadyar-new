@@ -30,27 +30,29 @@ export class CalendarController {
   @Get('calendars')
   async getCalendars(@Request() req): Promise<any[]> {
     // Get user's stored tokens and set them
-    const userTokens = req.user.calendarTokens; // You'll need to add this to user entity
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     return this.calendarService.getCalendarList();
   }
 
   @Get('events')
   async getEvents(
+    @Request() req,
     @Query('calendarId') calendarId: string = 'primary',
     @Query('timeMin') timeMin?: string,
-    @Query('timeMax') timeMax?: string,
-    @Request() req
+    @Query('timeMax') timeMax?: string
   ): Promise<any[]> {
     // Get user's stored tokens and set them
-    const userTokens = req.user.calendarTokens;
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     return this.calendarService.getEvents(calendarId, timeMin, timeMax);
   }
 
@@ -59,11 +61,12 @@ export class CalendarController {
     @Body() body: { calendarId?: string; event: any },
     @Request() req
   ): Promise<any> {
-    const userTokens = req.user.calendarTokens;
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     return this.calendarService.createEvent(body.calendarId || 'primary', body.event);
   }
 
@@ -73,11 +76,12 @@ export class CalendarController {
     @Body() body: { calendarId?: string; event: any },
     @Request() req
   ): Promise<any> {
-    const userTokens = req.user.calendarTokens;
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (!user?.calendar_tokens) {
+      throw new Error('Google Calendar not connected. Please authenticate first.');
     }
     
+    await this.calendarService.setCredentials(user.calendar_tokens);
     return this.calendarService.updateEvent(body.calendarId || 'primary', eventId, body.event);
   }
 
@@ -87,9 +91,9 @@ export class CalendarController {
     @Query('calendarId') calendarId: string = 'primary',
     @Request() req
   ): Promise<{ success: boolean }> {
-    const userTokens = req.user.calendarTokens;
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (user?.calendar_tokens) {
+      await this.calendarService.setCredentials(user.calendar_tokens);
     }
     
     await this.calendarService.deleteEvent(calendarId, eventId);
@@ -98,9 +102,9 @@ export class CalendarController {
 
   @Post('sync-family-events')
   async syncFamilyEvents(@Body() body: { events: any[] }, @Request() req): Promise<{ success: boolean }> {
-    const userTokens = req.user.calendarTokens;
-    if (userTokens) {
-      await this.calendarService.setCredentials(userTokens);
+    const user = await this.userService.findOne(req.user.id);
+    if (user?.calendar_tokens) {
+      await this.calendarService.setCredentials(user.calendar_tokens);
     }
     
     await this.calendarService.syncFamilyEvents(body.events);
