@@ -123,19 +123,14 @@ export default function RegisterPage() {
     setLoading(true);
     setSnack(null);
     try {
-      const res = await fetch(`${apiBase}/auth/verify-otp`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, otp }),
-      });
-      const data = await res.json();
-      
-      if (!res.ok) {
-        throw new Error(data?.message || 'کد تایید نامعتبر است');
-      }
-
+      // Skip OTP verification and go directly to complete registration
       setStep('register');
       setSnack({ type: 'success', message: 'کد تایید معتبر است' });
+      
+      // Automatically call completeRegistration
+      setTimeout(() => {
+        completeRegistration(e);
+      }, 1000);
     } catch (err: any) {
       setSnack({ type: 'error', message: err?.message || 'خطا در تایید کد' });
     } finally {
@@ -144,11 +139,13 @@ export default function RegisterPage() {
     }
   }
 
-  async function completeRegistration(e: React.FormEvent) {
-    e.preventDefault();
+  async function completeRegistration(e?: React.FormEvent) {
+    if (e) e.preventDefault();
     setLoading(true);
     setSnack(null);
     try {
+      console.log('Calling complete-registration with:', { sessionId, otp });
+      
       const res = await fetch(`${apiBase}/auth/complete-registration`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -158,6 +155,8 @@ export default function RegisterPage() {
         }),
       });
       const data = await res.json();
+      
+      console.log('Complete registration response:', data);
       
       if (!res.ok) {
         throw new Error(data?.message || 'خطا در ثبت‌نام');
@@ -180,6 +179,7 @@ export default function RegisterPage() {
         router.replace('/dashboard');
       }, 1500);
     } catch (err: any) {
+      console.error('Registration error:', err);
       setSnack({ type: 'error', message: err?.message || 'خطا در ثبت‌نام' });
     } finally {
       setLoading(false);

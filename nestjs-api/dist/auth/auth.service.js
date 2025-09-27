@@ -63,11 +63,14 @@ let AuthService = class AuthService {
         this.jwtService = jwtService;
     }
     async register(registerDto) {
+        console.log('AuthService.register called with:', registerDto);
         const { email, name, last_name, father_name, password, phone, registrationCode, country, city } = registerDto;
         const people = await this.peopleRepository.findOne({
             where: { registration_code: registrationCode }
         });
+        console.log('People found:', people);
         if (!people) {
+            console.log('No people found with registration code:', registrationCode);
             throw new common_1.BadRequestException('کد ثبت نام نامعتبر است');
         }
         const existingUserForPeople = await this.userRepository.findOne({
@@ -92,7 +95,9 @@ let AuthService = class AuthService {
             country,
             city,
         });
+        console.log('User to be created:', user);
         const savedUser = await this.userRepository.save(user);
+        console.log('User saved successfully:', savedUser);
         const payload = { sub: savedUser.id, email: savedUser.email, role: savedUser.role };
         const token = this.jwtService.sign(payload);
         const { password: _, ...userWithoutPassword } = savedUser;

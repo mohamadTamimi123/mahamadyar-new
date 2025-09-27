@@ -34,6 +34,8 @@ export class AuthService {
   ) {}
 
   async register(registerDto: RegisterDto): Promise<{ user: User; token: string }> {
+    console.log('AuthService.register called with:', registerDto);
+    
     const { email, name, last_name, father_name, password, phone, registrationCode, country, city } = registerDto;
 
     // Validate registration code
@@ -41,7 +43,10 @@ export class AuthService {
       where: { registration_code: registrationCode } 
     });
     
+    console.log('People found:', people);
+    
     if (!people) {
+      console.log('No people found with registration code:', registrationCode);
       throw new BadRequestException('کد ثبت نام نامعتبر است');
     }
 
@@ -76,7 +81,10 @@ export class AuthService {
       city,
     });
 
+    console.log('User to be created:', user);
+
     const savedUser = await this.userRepository.save(user);
+    console.log('User saved successfully:', savedUser);
 
     // Generate JWT token
     const payload = { sub: savedUser.id, email: savedUser.email, role: savedUser.role };

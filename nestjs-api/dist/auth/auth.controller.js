@@ -77,12 +77,17 @@ let AuthController = class AuthController {
         return { valid: true };
     }
     async completeRegistration(body) {
+        console.log('Complete registration called with:', { sessionId: body.sessionId, otp: body.otp });
         const session = this.otpService.getSession(body.sessionId);
+        console.log('Session found:', session);
         if (!session) {
+            console.log('No session found');
             return { success: false, message: 'جلسه منقضی شده است' };
         }
         const isValidOtp = this.otpService.verifyOtp(body.sessionId, body.otp);
+        console.log('OTP verification result:', isValidOtp);
         if (!isValidOtp) {
+            console.log('Invalid OTP');
             return { success: false, message: 'کد تایید نامعتبر است' };
         }
         const registerDto = {
@@ -96,9 +101,17 @@ let AuthController = class AuthController {
             country: session.country,
             city: session.city,
         };
-        const result = await this.authService.register(registerDto);
-        this.otpService.deleteSession(body.sessionId);
-        return result;
+        console.log('RegisterDto:', registerDto);
+        try {
+            const result = await this.authService.register(registerDto);
+            console.log('Registration successful:', result);
+            this.otpService.deleteSession(body.sessionId);
+            return result;
+        }
+        catch (error) {
+            console.error('Registration error:', error);
+            throw error;
+        }
     }
     async login(loginDto) {
         return this.authService.login(loginDto);
