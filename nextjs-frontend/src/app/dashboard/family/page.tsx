@@ -25,6 +25,7 @@ export default function FamilyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [newMember, setNewMember] = useState({
     name: '',
     last_name: '',
@@ -51,6 +52,7 @@ export default function FamilyPage() {
       }
       
       const user = JSON.parse(userStr);
+      setCurrentUser(user);
       
       const response = await fetch(`${apiBase}/people/user/${user.id}/family`, {
         headers: {
@@ -121,17 +123,47 @@ export default function FamilyPage() {
     }
   };
 
-  const getRelationship = (member: FamilyMember, allMembers: FamilyMember[]): string => {
-    // Simple logic to determine relationship
-    if (member.father) {
-      return 'فرزند';
+  const getRelationship = (member: FamilyMember, currentUser: any): string => {
+    // Get current user's people record to determine relationships
+    const currentUserPeople = familyMembers.find(m => m.id === currentUser?.people_id);
+    
+    if (!currentUserPeople) {
+      return 'عضو خانواده';
     }
-    if (member.spouse) {
+    
+    // Check if this member is the current user
+    if (member.id === currentUserPeople.id) {
+      return 'خودم';
+    }
+    
+    // Check if this member is the father of current user
+    if (currentUserPeople.father && member.id === currentUserPeople.father.id) {
+      return 'پدر';
+    }
+    
+    // Check if this member is the spouse of current user
+    if (currentUserPeople.spouse && member.id === currentUserPeople.spouse.id) {
       return 'همسر';
     }
-    if (member.children && member.children.length > 0) {
-      return 'والد';
+    
+    // Check if this member is a child of current user
+    if (currentUserPeople.children && currentUserPeople.children.some(child => child.id === member.id)) {
+      return 'فرزند';
     }
+    
+    // Check if this member is a sibling (same father)
+    if (currentUserPeople.father && member.father && 
+        currentUserPeople.father.id === member.father.id && 
+        member.id !== currentUserPeople.id) {
+      return 'خواهر/برادر';
+    }
+    
+    // Check if this member is the mother (spouse of father)
+    if (currentUserPeople.father && currentUserPeople.father.spouse && 
+        member.id === currentUserPeople.father.spouse.id) {
+      return 'مادر';
+    }
+    
     return 'عضو خانواده';
   };
 
@@ -267,7 +299,7 @@ export default function FamilyPage() {
                       <td className="py-3 px-4 text-gray-600">{member.father?.name || '-'}</td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                          {getRelationship(member, familyMembers)}
+                          {getRelationship(member, currentUser)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-gray-600">{member.job || '-'}</td>
