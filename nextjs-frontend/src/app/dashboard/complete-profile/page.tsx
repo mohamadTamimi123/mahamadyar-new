@@ -545,43 +545,13 @@ export default function CompleteProfilePage() {
         {activeTab === 'basic' && (
           <div className="bg-white rounded-xl border p-6">
           <h2 className="text-lg font-semibold mb-4">اطلاعات پایه</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="max-w-md">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">تاریخ تولد</label>
               <input
                 type="date"
                 value={form.birth_date}
                 onChange={(e) => setForm({...form, birth_date: e.target.value})}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">محل تولد</label>
-              <input
-                type="text"
-                value={form.birth_place}
-                onChange={(e) => setForm({...form, birth_place: e.target.value})}
-                placeholder="محل تولد"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">شغل</label>
-              <input
-                type="text"
-                value={form.job}
-                onChange={(e) => setForm({...form, job: e.target.value})}
-                placeholder="شغل"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">محل سکونت فعلی</label>
-              <input
-                type="text"
-                value={form.current_location}
-                onChange={(e) => setForm({...form, current_location: e.target.value})}
-                placeholder="محل سکونت فعلی"
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               />
             </div>
