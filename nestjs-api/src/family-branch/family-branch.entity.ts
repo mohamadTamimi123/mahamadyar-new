@@ -31,10 +31,24 @@ export class FamilyBranch {
   @Column({ nullable: true })
   parent_branch_id: number; // شاخه والد
 
+  @Column({ nullable: true })
+  middle_admin_user_id: number; // ادمین میانی این شاخه
+
+  @Column({ nullable: true })
+  branch_head_id: number; // سر شاخه این شاخه
+
   // Relations
   @ManyToOne(() => User, user => user.familyBranches, { nullable: true })
   @JoinColumn({ name: 'created_by_user_id' })
   createdByUser: User;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'middle_admin_user_id' })
+  middleAdminUser: User;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'branch_head_id' })
+  branchHead: User;
 
   @ManyToOne(() => People, people => people.familyBranch, { nullable: true })
   @JoinColumn({ name: 'root_person_id' })
@@ -49,6 +63,9 @@ export class FamilyBranch {
 
   @OneToMany(() => People, people => people.familyBranch)
   members: People[];
+
+  // Virtual property for member count
+  members_count?: number;
 
   @CreateDateColumn()
   createdAt: Date;

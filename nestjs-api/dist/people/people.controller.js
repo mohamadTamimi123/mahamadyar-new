@@ -31,6 +31,9 @@ let PeopleController = class PeopleController {
         else if (withParam === 'root') {
             return this.peopleService.findRootPeople();
         }
+        else if (withParam) {
+            return this.peopleService.findAllWithRelations(withParam);
+        }
         return this.peopleService.findAll();
     }
     async findOne(id, withParam) {

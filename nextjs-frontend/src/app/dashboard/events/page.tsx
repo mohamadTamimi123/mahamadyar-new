@@ -63,10 +63,46 @@ export default function EventsPage() {
     if (userStr) {
       setUser(JSON.parse(userStr));
     }
-    loadEvents();
-    loadTodayEvents();
-    loadGroups();
+    // First generate auto events, then load all data
+    initializeEvents();
   }, []);
+
+  const initializeEvents = async () => {
+    try {
+      // Generate auto events first
+      await generateAutoEventsOnLoad();
+      // Then load all events and data
+      await loadEvents();
+      await loadTodayEvents();
+      await loadGroups();
+    } catch (err) {
+      console.error('Error initializing events:', err);
+    }
+  };
+
+  const generateAutoEventsOnLoad = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      console.log('Generating auto events on page load...');
+      const response = await fetch(`${apiBase}/events/generate-birthday-death`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        console.log('Auto events generated successfully');
+      } else {
+        console.error('Failed to generate auto events:', response.status);
+      }
+    } catch (err) {
+      console.error('Error generating auto events on load:', err);
+    }
+  };
 
   const loadEvents = async () => {
     try {
@@ -91,10 +127,46 @@ export default function EventsPage() {
       }
       
       const data = await response.json();
+      console.log('Loaded events:', data.length, 'events');
+      console.log('Auto-generated events:', data.filter((e: Event) => e.is_auto_generated).length);
       setEvents(data);
     } catch (err: any) {
       console.error('Error loading events:', err);
       setError(err.message || 'خطا در بارگیری رویدادها');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const generateAutoEvents = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const token = localStorage.getItem('token');
+      if (!token) {
+        router.push('/auth/login');
+        return;
+      }
+
+      const response = await fetch(`${apiBase}/events/generate-birthday-death`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to generate auto events');
+      }
+      
+      // Reload events after generation
+      await loadEvents();
+      await loadTodayEvents();
+    } catch (err: any) {
+      console.error('Error generating auto events:', err);
+      setError(err.message || 'خطا در تولید رویدادهای خانواده');
     } finally {
       setLoading(false);
     }
@@ -298,22 +370,23 @@ export default function EventsPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">رویدادها</h1>
-            <p className="mt-1 text-sm text-gray-600">مدیریت رویدادهای خانواده</p>
-          </div>
-          <button
-            onClick={() => setOpenAdd(true)}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-          >
-            <svg className="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            افزودن رویداد
-          </button>
+    <div className="min-h-screen bg-gray-50">
+      <div className="p-6">
+        <div className="mb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">رویدادها</h1>
+              <p className="mt-1 text-sm text-gray-600">تولد و وفات اعضا خانواده به صورت خودکار نمایش داده می‌شود</p>
+            </div>
+            <button
+              onClick={() => setOpenAdd(true)}
+              className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+            >
+              <svg className="w-4 h-4 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              افزودن رویداد
+            </button>
         </div>
       </div>
 
@@ -325,8 +398,16 @@ export default function EventsPage() {
 
       {/* Today Events Section */}
       {todayEvents.length > 0 && (
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold mb-4">رویدادهای امروز</h2>
+        <div className="mb-6 bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-gray-900">رویدادهای امروز</h2>
+            <div className="flex items-center space-x-2 space-x-reverse">
+              <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span className="text-sm text-green-600 font-medium">رویدادهای خانواده به صورت خودکار نمایش داده می‌شوند</span>
+            </div>
+          </div>
           <div className="grid grid-cols-1 gap-4">
             {todayEvents.map((event) => {
               const approvalStatus = getApprovalStatus(event);
@@ -341,7 +422,7 @@ export default function EventsPage() {
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${approvalStatus.color}`}>
                             {approvalStatus.label}
                           </span>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                             {getEventTypeLabel(event.type)}
                           </span>
                         </div>
@@ -364,10 +445,10 @@ export default function EventsPage() {
                         )}
                         {event.is_auto_generated && (
                           <div className="flex items-center space-x-2">
-                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
-                            <span>رویداد خودکار</span>
+                            <span className="text-green-600 font-medium">رویداد خانواده</span>
                           </div>
                         )}
                       </div>
@@ -384,9 +465,16 @@ export default function EventsPage() {
       )}
 
       {/* All Events Section */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold mb-4">همه رویدادها</h2>
-      </div>
+      <div className="mb-6 bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-gray-900">همه رویدادها</h2>
+          <div className="flex items-center space-x-2 space-x-reverse">
+            <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span className="text-sm text-green-600 font-medium">تولد و وفات اعضا خانواده</span>
+          </div>
+        </div>
 
       {events.length === 0 ? (
         <div className="text-center py-12">
@@ -399,7 +487,7 @@ export default function EventsPage() {
           <p className="text-gray-500 mb-4">اولین رویداد خانواده را اضافه کنید</p>
           <button
             onClick={() => setOpenAdd(true)}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+            className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
           >
             افزودن رویداد
           </button>
@@ -409,7 +497,7 @@ export default function EventsPage() {
           {events.map((event) => {
             const approvalStatus = getApprovalStatus(event);
             return (
-              <div key={event.id} className="bg-white rounded-xl border p-6 hover:shadow-md transition-shadow">
+              <div key={event.id} className="bg-white rounded-xl border border-gray-100 p-6 hover:shadow-lg transition-shadow">
                 <div className="flex items-start space-x-4">
                   {getEventTypeIcon(event.type)}
                   <div className="flex-1 min-w-0">
@@ -419,7 +507,7 @@ export default function EventsPage() {
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${approvalStatus.color}`}>
                           {approvalStatus.label}
                         </span>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                           {getEventTypeLabel(event.type)}
                         </span>
                       </div>
@@ -450,10 +538,10 @@ export default function EventsPage() {
                       )}
                       {event.is_auto_generated && (
                         <div className="flex items-center space-x-2">
-                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
                           </svg>
-                          <span>رویداد خودکار</span>
+                          <span className="text-green-600 font-medium">رویداد خانواده</span>
                         </div>
                       )}
                       {event.requestedByUser && (
@@ -475,6 +563,7 @@ export default function EventsPage() {
           })}
         </div>
       )}
+      </div>
 
       {/* Add Event Modal */}
       {openAdd && (
@@ -500,7 +589,7 @@ export default function EventsPage() {
                   <select
                     value={form.type}
                     onChange={(e) => setForm({...form, type: e.target.value})}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   >
                     <option value="meeting">جلسه</option>
                     <option value="wedding">عروسی</option>
@@ -517,7 +606,7 @@ export default function EventsPage() {
                     value={form.title}
                     onChange={(e) => setForm({...form, title: e.target.value})}
                     placeholder="عنوان رویداد"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -528,7 +617,7 @@ export default function EventsPage() {
                     type="datetime-local"
                     value={form.date}
                     onChange={(e) => setForm({...form, date: e.target.value})}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -540,7 +629,7 @@ export default function EventsPage() {
                     value={form.location}
                     onChange={(e) => setForm({...form, location: e.target.value})}
                     placeholder="محل برگزاری"
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -551,7 +640,7 @@ export default function EventsPage() {
                     onChange={(e) => setForm({...form, description: e.target.value})}
                     placeholder="توضیحات رویداد"
                     rows={3}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
 
@@ -560,7 +649,7 @@ export default function EventsPage() {
                   <select
                     value={selectedGroup || ''}
                     onChange={(e) => setSelectedGroup(e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   >
                     <option value="">بدون گروه</option>
                     {groups.map((group) => (
@@ -580,7 +669,7 @@ export default function EventsPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 transition-colors"
                   >
                     {loading ? 'در حال ذخیره...' : 'ذخیره'}
                   </button>
@@ -590,6 +679,7 @@ export default function EventsPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

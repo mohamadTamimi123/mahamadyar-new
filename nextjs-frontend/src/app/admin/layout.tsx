@@ -12,6 +12,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { href: '/admin', label: 'داشبورد', exact: true },
     { href: '/admin/users', label: 'کاربران' },
     { href: '/admin/members', label: 'اعضا' },
+    { href: '/admin/family-branches', label: 'شاخه‌های خانوادگی' },
     { href: '/admin/locations', label: 'کشورها و شهرها' },
     { href: '/admin/services', label: 'وضعیت سرویس‌ها' },
     { href: '/admin/groups', label: 'گروه‌ها' },

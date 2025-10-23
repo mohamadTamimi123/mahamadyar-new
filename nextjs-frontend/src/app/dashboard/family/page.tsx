@@ -10,8 +10,8 @@ interface FamilyMember {
   name: string;
   last_name?: string;
   registration_code?: string;
-  father?: { name: string };
-  spouse?: { name: string };
+  father?: { id: number; name: string; last_name?: string; spouse?: { id: number; name: string; last_name?: string } };
+  spouse?: { id: number; name: string; last_name?: string };
   children?: FamilyMember[];
   phone?: string;
   email?: string;
@@ -20,16 +20,35 @@ interface FamilyMember {
   city?: string;
   birth_date?: string;
   profile_completed: boolean;
+  profile_photo?: string;
+  family_branch?: {
+    id: number;
+    name: string;
+    generation_level?: number;
+    branch_color?: string;
+  };
   user?: {
     id: number;
     email: string;
   };
 }
 
+interface FamilyBranch {
+  id: number;
+  name: string;
+  description?: string;
+  generation_level?: number;
+  branch_color?: string;
+  is_active: boolean;
+  root_person_id?: number;
+  parent_branch_id?: number;
+}
+
 export default function FamilyPage() {
   const router = useRouter();
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [allPeople, setAllPeople] = useState<FamilyMember[]>([]);
+  const [familyBranches, setFamilyBranches] = useState<FamilyBranch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openAdd, setOpenAdd] = useState(false);
@@ -45,6 +64,13 @@ export default function FamilyPage() {
   const [selectedFather, setSelectedFather] = useState<string>('');
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [selectedCity, setSelectedCity] = useState<string>('');
+  const [showCreateBranch, setShowCreateBranch] = useState(false);
+  const [newBranchForm, setNewBranchForm] = useState<{
+    name: string;
+    description?: string;
+    generation_level?: number;
+    branch_color?: string;
+  }>({ name: '' });
   const [form, setForm] = useState<{ 
     name: string; 
     last_name?: string; 
@@ -60,6 +86,7 @@ export default function FamilyPage() {
     loadFamilyMembers();
     loadCountries();
     loadAllPeople();
+    loadFamilyBranches();
   }, []);
 
   // Close dropdowns when clicking outside
@@ -138,6 +165,73 @@ export default function FamilyPage() {
     }
   };
 
+  const loadFamilyBranches = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const response = await fetch(`${apiBase}/family-branches`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setFamilyBranches(data);
+      }
+    } catch (err) {
+      console.error('Error loading family branches:', err);
+    }
+  };
+
+  const handleCreateBranch = async () => {
+    if (!newBranchForm.name?.trim()) {
+      setError('نام شاخه الزامی است');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch(`${apiBase}/family-branches`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(newBranchForm)
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'خطا در ایجاد شاخه جدید');
+      }
+      
+      const newBranch = await response.json();
+      
+      // Add new branch to the list
+      setFamilyBranches([...familyBranches, newBranch]);
+      
+      // Select the new branch
+      setForm({ ...form, family_branch_id: newBranch.id });
+      
+      // Reset form and close modal
+      setNewBranchForm({ name: '' });
+      setShowCreateBranch(false);
+      
+    } catch (err: any) {
+      console.error('Error creating branch:', err);
+      setError(err.message || 'خطا در ایجاد شاخه جدید');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const loadFamilyMembers = async () => {
     try {
       setLoading(true);
@@ -153,7 +247,7 @@ export default function FamilyPage() {
       const user = JSON.parse(userStr);
       setCurrentUser(user);
       
-      const response = await fetch(`${apiBase}/people/user/${user.id}/family`, {
+      const response = await fetch(`${apiBase}/people/user/${user.id}/family?with=family_branch`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -165,6 +259,9 @@ export default function FamilyPage() {
       }
       
       const data = await response.json();
+
+
+      console.log('Family members loaded:', data);
       setFamilyMembers(data);
     } catch (err: any) {
       console.error('Error loading family members:', err);
@@ -335,6 +432,9 @@ export default function FamilyPage() {
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام خانوادگی</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نام پدر</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">تاریخ تولد</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">شغل</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">محل سکونت</th>
+                    <th className="text-right py-3 px-4 font-medium text-gray-700">شاخه خانوادگی</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">نسبت</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">کد ثبت‌نام</th>
                     <th className="text-right py-3 px-4 font-medium text-gray-700">وضعیت</th>
@@ -356,7 +456,10 @@ export default function FamilyPage() {
                               className="w-12 h-12 rounded-2xl object-cover shadow-sm"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
-                                e.currentTarget.nextElementSibling.style.display = 'flex';
+                                const nextElement = e.currentTarget.nextElementSibling as HTMLElement;
+                                if (nextElement) {
+                                  nextElement.style.display = 'flex';
+                                }
                               }}
                             />
                           ) : null}
@@ -376,7 +479,29 @@ export default function FamilyPage() {
                       <td className="py-3 px-4 text-gray-600">{member.last_name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">{member.father?.name || '-'}</td>
                       <td className="py-3 px-4 text-gray-600">
-                        {member.birth_date ? new Date(member.birth_date).toDateString() : '-'}
+                        {member.birth_date ? new Date(member.birth_date).toLocaleDateString('fa-IR') : '-'}
+                      </td>
+                      <td className="py-3 px-4 text-gray-600">{member.job || '-'}</td>
+                      <td className="py-3 px-4 text-gray-600">
+                        {member.city && member.country ? `${member.city}، ${member.country}` : (member.country || '-')}
+                      </td>
+                      <td className="py-3 px-4">
+                        {member.family_branch ? (
+                          <div className="flex items-center space-x-2">
+                            {member.family_branch.branch_color && (
+                              <div 
+                                className="w-3 h-3 rounded-full" 
+                                style={{ backgroundColor: member.family_branch.branch_color }}
+                              ></div>
+                            )}
+                            <span className="text-sm text-gray-700">
+                              {member.family_branch.name}
+                              {member.family_branch.generation_level && ` (نسل ${member.family_branch.generation_level})`}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
                       </td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
@@ -546,15 +671,30 @@ export default function FamilyPage() {
               {/* شاخه خانوادگی و شغل */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">شاخه خانوادگی</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-sm font-medium text-gray-700">شاخه خانوادگی</label>
+                    <button
+                      type="button"
+                      onClick={() => setShowCreateBranch(true)}
+                      className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+                    >
+                      + ایجاد شاخه جدید
+                    </button>
+                  </div>
                   <select 
                     value={form.family_branch_id || ''} 
                     onChange={(e) => setForm({ ...form, family_branch_id: e.target.value ? Number(e.target.value) : undefined })} 
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="">انتخاب شاخه خانوادگی</option>
-                    <option value="1">شاخه اصلی</option>
-                    <option value="2">شاخه فرعی</option>
+                    {familyBranches
+                      .filter(branch => branch.is_active)
+                      .map((branch) => (
+                        <option key={branch.id} value={branch.id}>
+                          {branch.name}
+                          {branch.generation_level && ` (نسل ${branch.generation_level})`}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div>
@@ -693,6 +833,77 @@ export default function FamilyPage() {
                 className="rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50"
               >
                 {loading ? 'در حال ذخیره...' : 'ذخیره'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Branch Modal */}
+      {showCreateBranch && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">ایجاد شاخه خانوادگی جدید</h3>
+              <button onClick={() => setShowCreateBranch(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
+            </div>
+
+            <hr />
+            <br />
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام شاخه <span className="text-red-500">*</span></label>
+                <input 
+                  value={newBranchForm.name} 
+                  onChange={(e) => setNewBranchForm({ ...newBranchForm, name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام شاخه خانوادگی" 
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">توضیحات</label>
+                <textarea 
+                  value={newBranchForm.description || ''} 
+                  onChange={(e) => setNewBranchForm({ ...newBranchForm, description: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="توضیحات شاخه خانوادگی"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">سطح نسل</label>
+                <input 
+                  type="number"
+                  value={newBranchForm.generation_level || ''} 
+                  onChange={(e) => setNewBranchForm({ ...newBranchForm, generation_level: e.target.value ? Number(e.target.value) : undefined })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="سطح نسل (اختیاری)"
+                  min="1"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">رنگ شاخه</label>
+                <input 
+                  type="color"
+                  value={newBranchForm.branch_color || '#6366f1'} 
+                  onChange={(e) => setNewBranchForm({ ...newBranchForm, branch_color: e.target.value })} 
+                  className="w-full h-10 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                />
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button onClick={() => setShowCreateBranch(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
+              <button
+                onClick={handleCreateBranch}
+                disabled={loading}
+                className="rounded-md bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {loading ? 'در حال ایجاد...' : 'ایجاد شاخه'}
               </button>
             </div>
           </div>

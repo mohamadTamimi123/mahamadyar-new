@@ -10,11 +10,16 @@ export declare class FamilyBranch {
     created_by_user_id: number;
     root_person_id: number;
     parent_branch_id: number;
+    middle_admin_user_id: number;
+    branch_head_id: number;
     createdByUser: User;
+    middleAdminUser: User;
+    branchHead: User;
     rootPerson: People;
     parentBranch: FamilyBranch;
     subBranches: FamilyBranch[];
     members: People[];
+    members_count?: number;
     createdAt: Date;
     updatedAt: Date;
 }

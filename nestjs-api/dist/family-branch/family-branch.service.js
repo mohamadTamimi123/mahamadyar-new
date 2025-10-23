@@ -30,23 +30,35 @@ let FamilyBranchService = class FamilyBranchService {
         return this.familyBranchRepository.save(branch);
     }
     async findAll() {
-        return this.familyBranchRepository.find({
-            relations: ['createdByUser', 'rootPerson', 'parentBranch', 'subBranches', 'members'],
+        const branches = await this.familyBranchRepository.find({
+            relations: ['createdByUser', 'middleAdminUser', 'branchHead', 'rootPerson', 'parentBranch', 'subBranches', 'members'],
             order: { createdAt: 'DESC' }
         });
+        for (const branch of branches) {
+            branch.members_count = branch.members ? branch.members.length : 0;
+        }
+        return branches;
     }
     async findByUser(userId) {
-        return this.familyBranchRepository.find({
+        const branches = await this.familyBranchRepository.find({
             where: { created_by_user_id: userId },
-            relations: ['createdByUser', 'rootPerson', 'parentBranch', 'subBranches', 'members'],
+            relations: ['createdByUser', 'middleAdminUser', 'branchHead', 'rootPerson', 'parentBranch', 'subBranches', 'members'],
             order: { createdAt: 'DESC' }
         });
+        for (const branch of branches) {
+            branch.members_count = branch.members ? branch.members.length : 0;
+        }
+        return branches;
     }
     async findOne(id) {
-        return this.familyBranchRepository.findOne({
+        const branch = await this.familyBranchRepository.findOne({
             where: { id },
-            relations: ['createdByUser', 'rootPerson', 'parentBranch', 'subBranches', 'members']
+            relations: ['createdByUser', 'middleAdminUser', 'branchHead', 'rootPerson', 'parentBranch', 'subBranches', 'members']
         });
+        if (branch) {
+            branch.members_count = branch.members ? branch.members.length : 0;
+        }
+        return branch;
     }
     async update(id, updateData) {
         await this.familyBranchRepository.update(id, updateData);
@@ -77,11 +89,15 @@ let FamilyBranchService = class FamilyBranchService {
         return this.findOne(branchId);
     }
     async getBranchHierarchy() {
-        return this.familyBranchRepository.find({
+        const branches = await this.familyBranchRepository.find({
             where: { parent_branch_id: (0, typeorm_2.IsNull)() },
-            relations: ['createdByUser', 'rootPerson', 'subBranches', 'members'],
+            relations: ['createdByUser', 'middleAdminUser', 'branchHead', 'rootPerson', 'subBranches', 'members'],
             order: { generation_level: 'ASC', name: 'ASC' }
         });
+        for (const branch of branches) {
+            branch.members_count = branch.members ? branch.members.length : 0;
+        }
+        return branches;
     }
     async getBranchStats() {
         const totalBranches = await this.familyBranchRepository.count();

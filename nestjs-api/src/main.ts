@@ -15,6 +15,8 @@ async function bootstrap() {
     'http://127.0.0.1:3000',
     'http://127.0.0.1:3001',
     'http://localhost:3001',
+    'http://91.212.174.96:3000',
+    'http://localhost:3000',
   ];
   const extraOrigins = corsOriginsEnv
     .split(',')

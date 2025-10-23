@@ -12,15 +12,15 @@ export declare class PhotoController {
     }, req: any): Promise<import("./photo.entity").Photo>;
     findAll(req: any): Promise<import("./photo.entity").Photo[]>;
     getProfilePicture(req: any): Promise<import("./photo.entity").Photo | null>;
+    getGalleryPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
+    getPublicPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
+    getPhotosByPeople(peopleId: string, req: any): Promise<import("./photo.entity").Photo[]>;
+    getPhotoFile(id: string, req: any, res: Response): Promise<void>;
     findOne(id: string, req: any): Promise<import("./photo.entity").Photo>;
     update(id: string, updatePhotoDto: UpdatePhotoDto, req: any): Promise<import("./photo.entity").Photo>;
     remove(id: string, req: any): Promise<{
         message: string;
     }>;
-    getPhotoFile(id: string, req: any, res: Response): Promise<void>;
-    getPhotosByPeople(peopleId: string, req: any): Promise<import("./photo.entity").Photo[]>;
-    getPublicPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
-    getGalleryPhotos(req: any): Promise<import("./photo.entity").Photo[]>;
 }
 export declare class PublicPhotoController {
     private readonly photoService;

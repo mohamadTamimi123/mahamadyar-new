@@ -35,11 +35,8 @@ let EventsController = class EventsController {
         return this.events.getPendingApprovals();
     }
     async generateBirthdayAndDeathEvents(req) {
-        const user = req.user;
-        if (!(user.role === 'admin' || user.role === 'branch_manager')) {
-            throw new common_1.ForbiddenException('Only admins and branch managers can generate events');
-        }
-        await this.events.generateBirthdayAndDeathEvents();
+        const userId = req.user.id;
+        await this.events.generateBirthdayAndDeathEvents(userId);
         return { message: 'Birthday and death events generated successfully' };
     }
     async create(body, req) {
@@ -66,6 +63,13 @@ let EventsController = class EventsController {
             throw new common_1.ForbiddenException('Only admins and branch managers can approve events');
         }
         return this.events.approveEvent(id, user.id, body.approved, body.notes);
+    }
+    async deleteEvent(id, req) {
+        const user = req.user;
+        if (!(user.role === 'admin' || user.role === 'branch_manager')) {
+            throw new common_1.ForbiddenException('Only admins and branch managers can delete events');
+        }
+        return this.events.deleteEvent(id);
     }
 };
 exports.EventsController = EventsController;
@@ -117,6 +121,15 @@ __decorate([
     __metadata("design:paramtypes", [Number, Object, Object]),
     __metadata("design:returntype", Promise)
 ], EventsController.prototype, "approveEvent", null);
+__decorate([
+    (0, common_1.Delete)(':id'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:returntype", Promise)
+], EventsController.prototype, "deleteEvent", null);
 exports.EventsController = EventsController = __decorate([
     (0, common_1.Controller)('events'),
     __metadata("design:paramtypes", [events_service_1.EventsService])

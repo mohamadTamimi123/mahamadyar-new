@@ -33,7 +33,26 @@ let PeopleService = class PeopleService {
     }
     async findAll() {
         return this.peopleRepository.find({
-            relations: ['father', 'children', 'familyBranch'],
+            relations: ['father', 'children', 'familyBranch', 'spouse', 'user'],
+        });
+    }
+    async findAllWithRelations(withParam) {
+        const relations = ['father', 'children', 'familyBranch', 'spouse', 'user'];
+        if (withParam) {
+            const additionalRelations = withParam.split(',');
+            additionalRelations.forEach(rel => {
+                if (rel === 'family_branch') {
+                    if (!relations.includes('familyBranch')) {
+                        relations.push('familyBranch');
+                    }
+                }
+                else if (!relations.includes(rel)) {
+                    relations.push(rel);
+                }
+            });
+        }
+        return this.peopleRepository.find({
+            relations,
         });
     }
     async findOne(id, withParam) {
@@ -41,7 +60,12 @@ let PeopleService = class PeopleService {
         if (withParam) {
             const additionalRelations = withParam.split(',');
             additionalRelations.forEach(rel => {
-                if (!relations.includes(rel)) {
+                if (rel === 'family_branch') {
+                    if (!relations.includes('familyBranch')) {
+                        relations.push('familyBranch');
+                    }
+                }
+                else if (!relations.includes(rel)) {
                     relations.push(rel);
                 }
             });

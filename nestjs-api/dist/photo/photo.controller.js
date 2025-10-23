@@ -93,9 +93,35 @@ let PhotoController = class PhotoController {
     async getProfilePicture(req) {
         return this.photoService.getProfilePicture(req.user.id);
     }
-    async findOne(id, req) {
+    async getGalleryPhotos(req) {
+        return this.photoService.findAllByUser(req.user.id);
+    }
+    async getPublicPhotos(req) {
+        return this.photoService.getUserPublicPhotos(req.user.id);
+    }
+    async getPhotosByPeople(peopleId, req) {
+        return this.photoService.getPhotosByPeople(+peopleId);
+    }
+    async getPhotoFile(id, req, res) {
         const photoId = parseInt(id);
         if (isNaN(photoId)) {
+            throw new Error('Invalid photo ID');
+        }
+        const photo = await this.photoService.findOne(photoId, req.user.id);
+        if (!fs.existsSync(photo.file_path)) {
+            throw new common_1.BadRequestException('فایل یافت نشد');
+        }
+        res.setHeader('Content-Type', photo.mime_type);
+        res.setHeader('Content-Disposition', `inline; filename="${photo.original_name}"`);
+        const fileStream = fs.createReadStream(photo.file_path);
+        fileStream.pipe(res);
+    }
+    async findOne(id, req) {
+        console.log('PhotoController.findOne called with id:', id, 'type:', typeof id);
+        const photoId = parseInt(id);
+        console.log('Parsed photoId:', photoId, 'isNaN:', isNaN(photoId));
+        if (isNaN(photoId)) {
+            console.error('Invalid photo ID received:', id);
             throw new Error('Invalid photo ID');
         }
         return this.photoService.findOne(photoId, req.user.id);
@@ -114,29 +140,6 @@ let PhotoController = class PhotoController {
         }
         await this.photoService.remove(photoId, req.user.id);
         return { message: 'عکس با موفقیت حذف شد' };
-    }
-    async getPhotoFile(id, req, res) {
-        const photoId = parseInt(id);
-        if (isNaN(photoId)) {
-            throw new Error('Invalid photo ID');
-        }
-        const photo = await this.photoService.findOne(photoId, req.user.id);
-        if (!fs.existsSync(photo.file_path)) {
-            throw new common_1.BadRequestException('فایل یافت نشد');
-        }
-        res.setHeader('Content-Type', photo.mime_type);
-        res.setHeader('Content-Disposition', `inline; filename="${photo.original_name}"`);
-        const fileStream = fs.createReadStream(photo.file_path);
-        fileStream.pipe(res);
-    }
-    async getPhotosByPeople(peopleId, req) {
-        return this.photoService.getPhotosByPeople(+peopleId);
-    }
-    async getPublicPhotos(req) {
-        return this.photoService.getUserPublicPhotos(req.user.id);
-    }
-    async getGalleryPhotos(req) {
-        return this.photoService.findAllByUser(req.user.id);
     }
 };
 exports.PhotoController = PhotoController;
@@ -165,6 +168,37 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], PhotoController.prototype, "getProfilePicture", null);
 __decorate([
+    (0, common_1.Get)('gallery'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getGalleryPhotos", null);
+__decorate([
+    (0, common_1.Get)('public'),
+    __param(0, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getPublicPhotos", null);
+__decorate([
+    (0, common_1.Get)('people/:peopleId'),
+    __param(0, (0, common_1.Param)('peopleId')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getPhotosByPeople", null);
+__decorate([
+    (0, common_1.Get)('file/:id'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __param(2, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PhotoController.prototype, "getPhotoFile", null);
+__decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
@@ -189,37 +223,6 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PhotoController.prototype, "remove", null);
-__decorate([
-    (0, common_1.Get)('file/:id'),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Request)()),
-    __param(2, (0, common_1.Res)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, Object]),
-    __metadata("design:returntype", Promise)
-], PhotoController.prototype, "getPhotoFile", null);
-__decorate([
-    (0, common_1.Get)('people/:peopleId'),
-    __param(0, (0, common_1.Param)('peopleId')),
-    __param(1, (0, common_1.Request)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", Promise)
-], PhotoController.prototype, "getPhotosByPeople", null);
-__decorate([
-    (0, common_1.Get)('public'),
-    __param(0, (0, common_1.Request)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], PhotoController.prototype, "getPublicPhotos", null);
-__decorate([
-    (0, common_1.Get)('gallery'),
-    __param(0, (0, common_1.Request)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], PhotoController.prototype, "getGalleryPhotos", null);
 exports.PhotoController = PhotoController = __decorate([
     (0, common_1.Controller)('photos'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

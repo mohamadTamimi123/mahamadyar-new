@@ -82,10 +82,47 @@ export class PhotoController {
     return this.photoService.getProfilePicture(req.user.id);
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string, @Request() req: any) {
+  @Get('gallery')
+  async getGalleryPhotos(@Request() req: any) {
+    return this.photoService.findAllByUser(req.user.id);
+  }
+
+  @Get('public')
+  async getPublicPhotos(@Request() req: any) {
+    return this.photoService.getUserPublicPhotos(req.user.id);
+  }
+
+  @Get('people/:peopleId')
+  async getPhotosByPeople(@Param('peopleId') peopleId: string, @Request() req: any) {
+    return this.photoService.getPhotosByPeople(+peopleId);
+  }
+
+  @Get('file/:id')
+  async getPhotoFile(@Param('id') id: string, @Request() req: any, @Res() res: Response) {
     const photoId = parseInt(id);
     if (isNaN(photoId)) {
+      throw new Error('Invalid photo ID');
+    }
+    const photo = await this.photoService.findOne(photoId, req.user.id);
+    
+    if (!fs.existsSync(photo.file_path)) {
+      throw new BadRequestException('فایل یافت نشد');
+    }
+
+    res.setHeader('Content-Type', photo.mime_type);
+    res.setHeader('Content-Disposition', `inline; filename="${photo.original_name}"`);
+    
+    const fileStream = fs.createReadStream(photo.file_path);
+    fileStream.pipe(res);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string, @Request() req: any) {
+    console.log('PhotoController.findOne called with id:', id, 'type:', typeof id);
+    const photoId = parseInt(id);
+    console.log('Parsed photoId:', photoId, 'isNaN:', isNaN(photoId));
+    if (isNaN(photoId)) {
+      console.error('Invalid photo ID received:', id);
       throw new Error('Invalid photo ID');
     }
     return this.photoService.findOne(photoId, req.user.id);
@@ -112,40 +149,6 @@ export class PhotoController {
     }
     await this.photoService.remove(photoId, req.user.id);
     return { message: 'عکس با موفقیت حذف شد' };
-  }
-
-  @Get('file/:id')
-  async getPhotoFile(@Param('id') id: string, @Request() req: any, @Res() res: Response) {
-    const photoId = parseInt(id);
-    if (isNaN(photoId)) {
-      throw new Error('Invalid photo ID');
-    }
-    const photo = await this.photoService.findOne(photoId, req.user.id);
-    
-    if (!fs.existsSync(photo.file_path)) {
-      throw new BadRequestException('فایل یافت نشد');
-    }
-
-    res.setHeader('Content-Type', photo.mime_type);
-    res.setHeader('Content-Disposition', `inline; filename="${photo.original_name}"`);
-    
-    const fileStream = fs.createReadStream(photo.file_path);
-    fileStream.pipe(res);
-  }
-
-  @Get('people/:peopleId')
-  async getPhotosByPeople(@Param('peopleId') peopleId: string, @Request() req: any) {
-    return this.photoService.getPhotosByPeople(+peopleId);
-  }
-
-  @Get('public')
-  async getPublicPhotos(@Request() req: any) {
-    return this.photoService.getUserPublicPhotos(req.user.id);
-  }
-
-  @Get('gallery')
-  async getGalleryPhotos(@Request() req: any) {
-    return this.photoService.findAllByUser(req.user.id);
   }
 
 }

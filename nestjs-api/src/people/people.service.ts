@@ -20,7 +20,30 @@ export class PeopleService {
 
   async findAll(): Promise<People[]> {
     return this.peopleRepository.find({
-      relations: ['father', 'children', 'familyBranch'],
+      relations: ['father', 'children', 'familyBranch', 'spouse', 'user'],
+    });
+  }
+
+  async findAllWithRelations(withParam: string): Promise<People[]> {
+    const relations = ['father', 'children', 'familyBranch', 'spouse', 'user'];
+    
+    // Add additional relations based on withParam
+    if (withParam) {
+      const additionalRelations = withParam.split(',');
+      additionalRelations.forEach(rel => {
+        // Map frontend relation names to entity property names
+        if (rel === 'family_branch') {
+          if (!relations.includes('familyBranch')) {
+            relations.push('familyBranch');
+          }
+        } else if (!relations.includes(rel)) {
+          relations.push(rel);
+        }
+      });
+    }
+    
+    return this.peopleRepository.find({
+      relations,
     });
   }
 
@@ -31,7 +54,12 @@ export class PeopleService {
     if (withParam) {
       const additionalRelations = withParam.split(',');
       additionalRelations.forEach(rel => {
-        if (!relations.includes(rel)) {
+        // Map frontend relation names to entity property names
+        if (rel === 'family_branch') {
+          if (!relations.includes('familyBranch')) {
+            relations.push('familyBranch');
+          }
+        } else if (!relations.includes(rel)) {
           relations.push(rel);
         }
       });

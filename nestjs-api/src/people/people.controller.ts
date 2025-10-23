@@ -15,6 +15,9 @@ export class PeopleController {
       return this.peopleService.findAllWithChildren();
     } else if (withParam === 'root') {
       return this.peopleService.findRootPeople();
+    } else if (withParam) {
+      // Handle multiple relations like 'family_branch,father,spouse'
+      return this.peopleService.findAllWithRelations(withParam);
     }
     return this.peopleService.findAll();
   }

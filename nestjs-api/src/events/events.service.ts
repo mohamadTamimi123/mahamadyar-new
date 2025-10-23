@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from './event.entity';
 import { People } from '../people/people.entity';
+import { FamilyBranch } from '../family-branch/family-branch.entity';
+import { User } from '../user/user.entity';
 
 @Injectable()
 export class EventsService {
@@ -11,6 +13,10 @@ export class EventsService {
     private repo: Repository<Event>,
     @InjectRepository(People)
     private peopleRepo: Repository<People>,
+    @InjectRepository(FamilyBranch)
+    private familyBranchRepo: Repository<FamilyBranch>,
+    @InjectRepository(User)
+    private userRepo: Repository<User>,
   ) {}
 
   async list(group_id?: number) {
@@ -47,22 +53,64 @@ export class EventsService {
       .getMany();
   }
 
-  async generateBirthdayAndDeathEvents(): Promise<void> {
+  async generateBirthdayAndDeathEvents(userId?: number): Promise<void> {
     const today = new Date();
     const currentYear = today.getFullYear();
 
-    // Get all people with birth dates
-    const peopleWithBirthdays = await this.peopleRepo
-      .createQueryBuilder('people')
-      .where('people.birth_date IS NOT NULL')
-      .getMany();
+    let peopleWithBirthdays: People[] = [];
+    let deceasedPeople: People[] = [];
 
-    // Get all deceased people with death dates
-    const deceasedPeople = await this.peopleRepo
-      .createQueryBuilder('people')
-      .where('people.is_deceased = :isDeceased', { isDeceased: true })
-      .andWhere('people.death_date IS NOT NULL')
-      .getMany();
+    if (userId) {
+      // Get user's family branch members
+      const user = await this.userRepo.findOne({
+        where: { id: userId },
+        relations: ['people']
+      });
+
+      if (user && user.people) {
+        // Get all family branches that contain this user's family
+        const familyBranches = await this.familyBranchRepo
+          .createQueryBuilder('branch')
+          .leftJoinAndSelect('branch.members', 'members')
+          .where('branch.is_active = :isActive', { isActive: true })
+          .andWhere('members.id = :userId', { userId: user.people.id })
+          .getMany();
+
+        // Get all members from user's family branches
+        const allFamilyMembers = new Set<number>();
+        for (const branch of familyBranches) {
+          branch.members.forEach(member => allFamilyMembers.add(member.id));
+        }
+
+        // Get people with birth dates from family branches
+        peopleWithBirthdays = await this.peopleRepo
+          .createQueryBuilder('people')
+          .where('people.birth_date IS NOT NULL')
+          .andWhere('people.id IN (:...memberIds)', { memberIds: Array.from(allFamilyMembers) })
+          .getMany();
+
+        // Get deceased people with death dates from family branches
+        deceasedPeople = await this.peopleRepo
+          .createQueryBuilder('people')
+          .where('people.is_deceased = :isDeceased', { isDeceased: true })
+          .andWhere('people.death_date IS NOT NULL')
+          .andWhere('people.id IN (:...memberIds)', { memberIds: Array.from(allFamilyMembers) })
+          .getMany();
+      }
+    } else {
+      // Fallback: Get all people with birth dates
+      peopleWithBirthdays = await this.peopleRepo
+        .createQueryBuilder('people')
+        .where('people.birth_date IS NOT NULL')
+        .getMany();
+
+      // Get all deceased people with death dates
+      deceasedPeople = await this.peopleRepo
+        .createQueryBuilder('people')
+        .where('people.is_deceased = :isDeceased', { isDeceased: true })
+        .andWhere('people.death_date IS NOT NULL')
+        .getMany();
+    }
 
     // Generate birthday events for current year
     for (const person of peopleWithBirthdays) {
@@ -150,6 +198,16 @@ export class EventsService {
     event.approved_at = new Date();
 
     return this.repo.save(event);
+  }
+
+  async deleteEvent(id: number): Promise<{ message: string }> {
+    const event = await this.repo.findOne({ where: { id } });
+    if (!event) {
+      throw new Error('رویداد یافت نشد');
+    }
+
+    await this.repo.remove(event);
+    return { message: 'رویداد با موفقیت حذف شد' };
   }
 }
 

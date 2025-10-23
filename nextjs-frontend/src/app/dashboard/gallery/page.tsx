@@ -34,6 +34,7 @@ export default function GalleryPage() {
     is_public: false,
     is_profile_picture: false
   });
+  const [imageBlobs, setImageBlobs] = useState<{ [key: number]: string }>({});
 
   // Crop functionality
   const [crop, setCrop] = useState<Crop>();
@@ -43,7 +44,7 @@ export default function GalleryPage() {
   const imgRef = useRef<HTMLImageElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://72.60.81.203:3000').replace(/\/$/, '');
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://72.60.81.203:5000').replace(/\/$/, '');
 
   // Crop utility functions
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
@@ -146,6 +147,31 @@ export default function GalleryPage() {
     }
   }
 
+  async function loadImageBlob(photoId: number): Promise<string | null> {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('لطفاً ابتدا وارد شوید');
+      }
+
+      const res = await fetch(`${apiBase}/photos/file/${photoId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        }
+      });
+
+      if (!res.ok) {
+        throw new Error(`خطا در بارگیری عکس ${photoId}`);
+      }
+
+      const blob = await res.blob();
+      return URL.createObjectURL(blob);
+    } catch (error) {
+      console.error(`Error loading image ${photoId}:`, error);
+      return null;
+    }
+  }
+
   async function loadPhotos() {
     try {
       setLoading(true);
@@ -154,12 +180,18 @@ export default function GalleryPage() {
         throw new Error('لطفاً ابتدا وارد شوید');
       }
 
+      console.log('Loading photos with token:', token);
+      console.log('API Base URL:', apiBase);
+      console.log('Full URL:', `${apiBase}/photos/gallery`);
+      
       const res = await fetch(`${apiBase}/photos/gallery`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         }
       });
+      
+      console.log('Gallery response status:', res.status);
 
       if (!res.ok) {
         if (res.status === 401) {
@@ -169,11 +201,31 @@ export default function GalleryPage() {
       }
 
       const data = await res.json();
+      console.log('Raw photo data from API:', data);
+      
       // Filter out photos with invalid IDs
       const validPhotos = Array.isArray(data) 
-        ? data.filter(photo => photo && typeof photo.id === 'number' && !isNaN(photo.id))
+        ? data.filter(photo => {
+            const isValid = photo && typeof photo.id === 'number' && !isNaN(photo.id);
+            if (!isValid) {
+              console.warn('Invalid photo found:', photo);
+            }
+            return isValid;
+          })
         : [];
+      
+      console.log('Valid photos after filtering:', validPhotos);
       setPhotos(validPhotos);
+
+      // Load image blobs for each photo
+      const blobPromises = validPhotos.map(async (photo) => {
+        const blobUrl = await loadImageBlob(photo.id);
+        if (blobUrl) {
+          setImageBlobs(prev => ({ ...prev, [photo.id]: blobUrl }));
+        }
+      });
+
+      await Promise.all(blobPromises);
     } catch (e: any) {
       setSnack({ type: 'error', message: e.message || 'خطا در بارگیری عکس‌ها' });
       setTimeout(() => setSnack(null), 3000);
@@ -229,10 +281,13 @@ export default function GalleryPage() {
   }
 
   async function deletePhoto(photoId: number) {
+    console.log('deletePhoto called with photoId:', photoId, 'type:', typeof photoId);
+    
     if (!confirm('آیا مطمئن هستید که می‌خواهید این عکس را حذف کنید؟')) return;
     
     // Validate photo ID
     if (!photoId || isNaN(photoId)) {
+      console.error('Invalid photo ID in deletePhoto:', photoId);
       setSnack({ type: 'error', message: 'شناسه عکس نامعتبر است' });
       setTimeout(() => setSnack(null), 3000);
       return;
@@ -261,8 +316,11 @@ export default function GalleryPage() {
   }
 
   async function togglePublic(photoId: number, isPublic: boolean) {
+    console.log('togglePublic called with photoId:', photoId, 'type:', typeof photoId, 'isPublic:', isPublic);
+    
     // Validate photo ID
     if (!photoId || isNaN(photoId)) {
+      console.error('Invalid photo ID in togglePublic:', photoId);
       setSnack({ type: 'error', message: 'شناسه عکس نامعتبر است' });
       setTimeout(() => setSnack(null), 3000);
       return;
@@ -298,6 +356,15 @@ export default function GalleryPage() {
     loadPhotos();
   }, []);
 
+  // Cleanup blob URLs on unmount
+  useEffect(() => {
+    return () => {
+      Object.values(imageBlobs).forEach(blobUrl => {
+        URL.revokeObjectURL(blobUrl);
+      });
+    };
+  }, [imageBlobs]);
+
   const filteredPhotos = photos.filter(photo => {
     switch (viewMode) {
       case 'public':
@@ -322,9 +389,13 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="space-y-6">
+
+    <div className="min-h-screen bg-gray-50">
+         <div className="p-6">  
+
+         <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-2xl p-6 border border-gray-100">
+      <div className=" rounded-2xl p-6 ">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">گالری عکس‌ها</h1>
@@ -332,7 +403,7 @@ export default function GalleryPage() {
           </div>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-xl hover:bg-gray-800 transition-colors"
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -343,7 +414,7 @@ export default function GalleryPage() {
       </div>
 
       {/* View Mode Tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
+      <div className="flex gap-1 bg-gray-100 p-1 rounded-xl bg-white rounded-2xl shadow-sm border border-gray-200 ">
         <button
           onClick={() => setViewMode('all')}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -385,21 +456,23 @@ export default function GalleryPage() {
 
       {/* Photos Grid */}
       {!loading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 bg-white p-6 rounded-2xlbg-white rounded-2xl shadow-sm border border-gray-200 p-6">
           {filteredPhotos.map((photo) => (
             <div key={photo.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-shadow">
               <div className="aspect-square bg-gray-50 relative group">
                 <img
-                  src={`${apiBase}/photos/file/${photo.id}`}
+                  src={imageBlobs[photo.id] || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQgMTZMMTAgMTBMMTQgMTRMMjAgOFYyMEg0VjE2WiIgc3Ryb2tlPSIjOTk5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjIiIHN0cm9rZT0iIzk5OSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjwvc3ZnPgo='}
                   alt={photo.description || photo.original_name}
                   className="w-full h-full object-cover"
+                  onLoad={() => console.log('Image loaded successfully:', photo.id)}
                   onError={(e) => {
+                    console.error('Image load error for photo ID:', photo.id);
                     const target = e.target as HTMLImageElement;
                     target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTQgMTZMMTAgMTBMMTQgMTRMMjAgOFYyMEg0VjE2WiIgc3Ryb2tlPSIjOTk5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxMiIgY3k9IjgiIHI9IjIiIHN0cm9rZT0iIzk5OSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjwvc3ZnPgo=';
                   }}
                 />
                 {photo.is_profile_picture && (
-                  <div className="absolute top-3 left-3 bg-gray-900 text-white px-2 py-1 rounded-lg text-xs font-medium">
+                  <div className="absolute top-3 left-3 bg-blue-600 text-white px-2 py-1 rounded-lg text-xs font-medium">
                     پروفایل
                   </div>
                 )}
@@ -457,7 +530,7 @@ export default function GalleryPage() {
           </p>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors"
+            className="bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors"
           >
             آپلود اولین عکس
           </button>
@@ -479,7 +552,7 @@ export default function GalleryPage() {
                   type="file"
                   accept="image/*"
                   onChange={onSelectFile}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                 />
               </div>
 
@@ -490,7 +563,7 @@ export default function GalleryPage() {
                 <textarea
                   value={uploadData.description}
                   onChange={(e) => setUploadData({...uploadData, description: e.target.value})}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent resize-none"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent resize-none"
                   rows={3}
                   placeholder="توضیحات عکس..."
                 />
@@ -502,7 +575,7 @@ export default function GalleryPage() {
                     type="checkbox"
                     checked={uploadData.is_public}
                     onChange={(e) => setUploadData({...uploadData, is_public: e.target.checked})}
-                    className="rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-600"
                   />
                   <span className="ml-3 text-sm text-gray-700">عکس عمومی (قابل مشاهده برای همه)</span>
                 </label>
@@ -512,7 +585,7 @@ export default function GalleryPage() {
                     type="checkbox"
                     checked={uploadData.is_profile_picture}
                     onChange={(e) => setUploadData({...uploadData, is_profile_picture: e.target.checked})}
-                    className="rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-600"
                   />
                   <span className="ml-3 text-sm text-gray-700">تنظیم به عنوان عکس پروفایل</span>
                 </label>
@@ -529,7 +602,7 @@ export default function GalleryPage() {
               <button
                 onClick={uploadPhoto}
                 disabled={uploading || !selectedFile}
-                className="flex-1 px-4 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors"
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 {uploading ? 'در حال آپلود...' : 'آپلود'}
               </button>
@@ -586,7 +659,7 @@ export default function GalleryPage() {
               <button
                 onClick={handleCropComplete}
                 disabled={!completedCrop}
-                className="flex-1 px-4 py-3 bg-gray-900 text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors"
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors"
               >
                 ادامه
               </button>
@@ -606,11 +679,19 @@ export default function GalleryPage() {
       {/* Snackbar */}
       {snack && (
         <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg z-50 ${
-          snack.type === 'success' ? 'bg-gray-900 text-white' : 'bg-red-500 text-white'
+          snack.type === 'success' ? 'bg-blue-600 text-white' : 'bg-red-500 text-white'
         }`}>
           {snack.message}
         </div>
       )}
     </div>
+
+
+
+         </div>
+
+      </div>
+
+   
   );
 }

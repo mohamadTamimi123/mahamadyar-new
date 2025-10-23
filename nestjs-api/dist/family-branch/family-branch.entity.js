@@ -23,11 +23,16 @@ let FamilyBranch = class FamilyBranch {
     created_by_user_id;
     root_person_id;
     parent_branch_id;
+    middle_admin_user_id;
+    branch_head_id;
     createdByUser;
+    middleAdminUser;
+    branchHead;
     rootPerson;
     parentBranch;
     subBranches;
     members;
+    members_count;
     createdAt;
     updatedAt;
 };
@@ -69,10 +74,28 @@ __decorate([
     __metadata("design:type", Number)
 ], FamilyBranch.prototype, "parent_branch_id", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", Number)
+], FamilyBranch.prototype, "middle_admin_user_id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", Number)
+], FamilyBranch.prototype, "branch_head_id", void 0);
+__decorate([
     (0, typeorm_1.ManyToOne)(() => user_entity_1.User, user => user.familyBranches, { nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'created_by_user_id' }),
     __metadata("design:type", user_entity_1.User)
 ], FamilyBranch.prototype, "createdByUser", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'middle_admin_user_id' }),
+    __metadata("design:type", user_entity_1.User)
+], FamilyBranch.prototype, "middleAdminUser", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, { nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'branch_head_id' }),
+    __metadata("design:type", user_entity_1.User)
+], FamilyBranch.prototype, "branchHead", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => people_entity_1.People, people => people.familyBranch, { nullable: true }),
     (0, typeorm_1.JoinColumn)({ name: 'root_person_id' }),

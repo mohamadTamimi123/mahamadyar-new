@@ -13,6 +13,8 @@ export declare class FamilyBranchService {
         created_by_user_id: number;
         root_person_id?: number;
         parent_branch_id?: number;
+        middle_admin_user_id?: number;
+        branch_head_id?: number;
     }): Promise<FamilyBranch>;
     findAll(): Promise<FamilyBranch[]>;
     findByUser(userId: number): Promise<FamilyBranch[]>;

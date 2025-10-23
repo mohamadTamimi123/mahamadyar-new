@@ -10,6 +10,7 @@ export declare class PeopleService {
     private activityLogService;
     constructor(peopleRepository: Repository<People>, userRepository: Repository<User>, photoRepository: Repository<Photo>, activityLogService: ActivityLogService);
     findAll(): Promise<People[]>;
+    findAllWithRelations(withParam: string): Promise<People[]>;
     findOne(id: number, withParam?: string): Promise<People | null>;
     create(peopleData: Partial<People>, ipAddress?: string, userAgent?: string): Promise<People>;
     private generateUniqueRegistrationCode;

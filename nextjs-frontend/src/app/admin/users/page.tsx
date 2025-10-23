@@ -6,12 +6,19 @@ type User = {
   id: number; 
   email: string; 
   name: string; 
+  last_name?: string;
+  father_name?: string;
   role: string; 
   createdAt: string;
   updatedAt: string;
   phone?: string;
-  country?: { id: number; name: string };
-  city?: { id: number; name: string };
+  country?: string;
+  city?: string;
+  people?: {
+    id: number;
+    name: string;
+    last_name?: string;
+  };
 };
 
 export default function AdminUsersPage() {
@@ -20,6 +27,30 @@ export default function AdminUsersPage() {
   const [snack, setSnack] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [openAdd, setOpenAdd] = useState(false);
+  const [openEdit, setOpenEdit] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [form, setForm] = useState<{
+    name: string;
+    last_name?: string;
+    father_name?: string;
+    email: string;
+    phone?: string;
+    role: string;
+    country?: string;
+    city?: string;
+    password?: string;
+  }>({
+    name: '',
+    last_name: '',
+    father_name: '',
+    email: '',
+    phone: '',
+    role: 'user',
+    country: '',
+    city: '',
+    password: ''
+  });
   const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/$/, '');
 
   async function loadUsers() {
@@ -52,6 +83,145 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleCreate() {
+    if (!form.name?.trim() || !form.email?.trim()) {
+      setSnack({ type: 'error', message: 'نام و ایمیل الزامی است' });
+      setTimeout(() => setSnack(null), 3000);
+      return;
+    }
+
+    if (!form.password?.trim()) {
+      setSnack({ type: 'error', message: 'رمز عبور الزامی است' });
+      setTimeout(() => setSnack(null), 3000);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('لطفاً ابتدا وارد شوید');
+      }
+      
+      const res = await fetch(`${apiBase}/admin/users`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(form)
+      });
+      
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || 'خطا در ایجاد کاربر');
+      
+      setSnack({ type: 'success', message: 'کاربر با موفقیت ایجاد شد' });
+      setTimeout(() => setSnack(null), 3000);
+      
+      // Reset form and close modal
+      setForm({
+        name: '',
+        last_name: '',
+        father_name: '',
+        email: '',
+        phone: '',
+        role: 'user',
+        country: '',
+        city: '',
+        password: ''
+      });
+      setOpenAdd(false);
+      
+      // Reload data
+      await loadUsers();
+      
+    } catch (error: any) {
+      console.error('Error creating user:', error);
+      setSnack({ type: 'error', message: error.message || 'خطا در ایجاد کاربر' });
+      setTimeout(() => setSnack(null), 3000);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleUpdate() {
+    if (!editingUser || !form.name?.trim() || !form.email?.trim()) {
+      setSnack({ type: 'error', message: 'نام و ایمیل الزامی است' });
+      setTimeout(() => setSnack(null), 3000);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        throw new Error('لطفاً ابتدا وارد شوید');
+      }
+      
+      const updateData = { ...form };
+      // Remove password if empty
+      if (!updateData.password?.trim()) {
+        delete updateData.password;
+      }
+      
+      const res = await fetch(`${apiBase}/admin/users/${editingUser.id}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+      });
+      
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || 'خطا در ویرایش کاربر');
+      
+      setSnack({ type: 'success', message: 'کاربر با موفقیت ویرایش شد' });
+      setTimeout(() => setSnack(null), 3000);
+      
+      // Reset form and close modal
+      setForm({
+        name: '',
+        last_name: '',
+        father_name: '',
+        email: '',
+        phone: '',
+        role: 'user',
+        country: '',
+        city: '',
+        password: ''
+      });
+      setOpenEdit(false);
+      setEditingUser(null);
+      
+      // Reload data
+      await loadUsers();
+      
+    } catch (error: any) {
+      console.error('Error updating user:', error);
+      setSnack({ type: 'error', message: error.message || 'خطا در ویرایش کاربر' });
+      setTimeout(() => setSnack(null), 3000);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleEdit(user: User) {
+    setEditingUser(user);
+    setForm({
+      name: user.name,
+      last_name: user.last_name || '',
+      father_name: user.father_name || '',
+      email: user.email,
+      phone: user.phone || '',
+      role: user.role,
+      country: user.country || '',
+      city: user.city || '',
+      password: '' // Don't pre-fill password
+    });
+    setOpenEdit(true);
   }
 
   async function deleteUser(userId: number) {
@@ -203,6 +373,15 @@ export default function AdminUsersPage() {
           
           <div className="flex gap-2">
             <button
+              onClick={() => setOpenAdd(true)}
+              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              افزودن کاربر
+            </button>
+            <button
               onClick={loadUsers}
               disabled={loading}
               className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-2"
@@ -272,9 +451,9 @@ export default function AdminUsersPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {user.city?.name && user.country?.name 
-                        ? `${user.city.name}, ${user.country.name}` 
-                        : user.country?.name || 'نامشخص'
+                      {user.city && user.country 
+                        ? `${user.city}, ${user.country}` 
+                        : user.country || 'نامشخص'
                       }
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -285,6 +464,12 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(user)}
+                          className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-md text-xs font-medium hover:bg-indigo-200"
+                        >
+                          ویرایش
+                        </button>
                         <button
                           onClick={() => deleteUser(user.id)}
                           className="px-3 py-1 bg-red-100 text-red-700 rounded-md text-xs font-medium hover:bg-red-200"
@@ -310,6 +495,248 @@ export default function AdminUsersPage() {
               : 'border-green-200 bg-green-50 text-green-700'
           }`}>
             {snack.message}
+          </div>
+        </div>
+      )}
+
+      {/* Add User Modal */}
+      {openAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">افزودن کاربر جدید</h3>
+              <button onClick={() => setOpenAdd(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام <span className="text-red-500">*</span></label>
+                <input 
+                  value={form.name} 
+                  onChange={(e) => setForm({ ...form, name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام" 
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام خانوادگی</label>
+                <input 
+                  value={form.last_name || ''} 
+                  onChange={(e) => setForm({ ...form, last_name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام خانوادگی"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام پدر</label>
+                <input 
+                  value={form.father_name || ''} 
+                  onChange={(e) => setForm({ ...form, father_name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام پدر"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">ایمیل <span className="text-red-500">*</span></label>
+                <input 
+                  type="email"
+                  value={form.email} 
+                  onChange={(e) => setForm({ ...form, email: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="ایمیل" 
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">تلفن</label>
+                <input 
+                  value={form.phone || ''} 
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="شماره تلفن"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نقش <span className="text-red-500">*</span></label>
+                <select 
+                  value={form.role} 
+                  onChange={(e) => setForm({ ...form, role: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                >
+                  <option value="user">کاربر</option>
+                  <option value="branch_manager">مدیر شاخه</option>
+                  <option value="admin">مدیر</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
+                <input 
+                  value={form.country || ''} 
+                  onChange={(e) => setForm({ ...form, country: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="کشور"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
+                <input 
+                  value={form.city || ''} 
+                  onChange={(e) => setForm({ ...form, city: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="شهر"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">رمز عبور <span className="text-red-500">*</span></label>
+                <input 
+                  type="password"
+                  value={form.password || ''} 
+                  onChange={(e) => setForm({ ...form, password: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="رمز عبور" 
+                  required
+                />
+              </div>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button onClick={() => setOpenAdd(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
+              <button
+                onClick={handleCreate}
+                disabled={loading}
+                className="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {loading ? 'در حال ایجاد...' : 'ایجاد کاربر'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit User Modal */}
+      {openEdit && editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">ویرایش کاربر</h3>
+              <button onClick={() => setOpenEdit(false)} className="rounded-md border px-2 py-1 text-sm">بستن</button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام <span className="text-red-500">*</span></label>
+                <input 
+                  value={form.name} 
+                  onChange={(e) => setForm({ ...form, name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام" 
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام خانوادگی</label>
+                <input 
+                  value={form.last_name || ''} 
+                  onChange={(e) => setForm({ ...form, last_name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام خانوادگی"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نام پدر</label>
+                <input 
+                  value={form.father_name || ''} 
+                  onChange={(e) => setForm({ ...form, father_name: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="نام پدر"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">ایمیل <span className="text-red-500">*</span></label>
+                <input 
+                  type="email"
+                  value={form.email} 
+                  onChange={(e) => setForm({ ...form, email: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="ایمیل" 
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">تلفن</label>
+                <input 
+                  value={form.phone || ''} 
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="شماره تلفن"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">نقش <span className="text-red-500">*</span></label>
+                <select 
+                  value={form.role} 
+                  onChange={(e) => setForm({ ...form, role: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                >
+                  <option value="user">کاربر</option>
+                  <option value="branch_manager">مدیر شاخه</option>
+                  <option value="admin">مدیر</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">کشور</label>
+                <input 
+                  value={form.country || ''} 
+                  onChange={(e) => setForm({ ...form, country: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="کشور"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">شهر</label>
+                <input 
+                  value={form.city || ''} 
+                  onChange={(e) => setForm({ ...form, city: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="شهر"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-gray-700">رمز عبور جدید</label>
+                <input 
+                  type="password"
+                  value={form.password || ''} 
+                  onChange={(e) => setForm({ ...form, password: e.target.value })} 
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" 
+                  placeholder="رمز عبور جدید (اختیاری)"
+                />
+                <p className="text-xs text-gray-500 mt-1">در صورت خالی بودن، رمز عبور تغییر نخواهد کرد</p>
+              </div>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button onClick={() => setOpenEdit(false)} className="rounded-md border px-3 py-2 text-sm">انصراف</button>
+              <button
+                onClick={handleUpdate}
+                disabled={loading}
+                className="rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {loading ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
+              </button>
+            </div>
           </div>
         </div>
       )}

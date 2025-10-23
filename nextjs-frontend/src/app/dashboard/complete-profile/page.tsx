@@ -200,6 +200,25 @@ export default function CompleteProfilePage() {
       }
       
       setSuccess('پروفایل با موفقیت تکمیل شد');
+      
+      // Generate auto events after profile completion
+      try {
+        const autoEventsResponse = await fetch(`${apiBase}/events/generate-birthday-death`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (autoEventsResponse.ok) {
+          console.log('Auto events generated successfully');
+        }
+      } catch (autoEventsError) {
+        console.error('Error generating auto events:', autoEventsError);
+        // Don't show error to user as this is a background operation
+      }
+      
       setTimeout(() => {
         router.push('/dashboard/family');
       }, 1500);
@@ -271,7 +290,7 @@ export default function CompleteProfilePage() {
       {/* Tabs Navigation */}
       <div className="mb-6">
         <div className="border-b border-gray-200">
-          <nav className="-mb-px flex space-x-8">
+          <nav className=" flex ">
             {[
               { 
                 id: 'photo', 
@@ -313,10 +332,10 @@ export default function CompleteProfilePage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`py-3 px-4 border-b-2 font-medium text-sm flex items-center space-x-2 transition-all duration-200 ${
+                className={`py-3 px-4 border-b-2 font-medium text-sm flex items-center  transition-all duration-200 ${
                   activeTab === tab.id
                     ? 'border-blue-500 text-blue-600 bg-blue-50'
-                    : 'border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50'
+                    : 'border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300 hover:bg-gray-50 '
                 }`}
               >
                 <span className={`transition-colors duration-200 ${

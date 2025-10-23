@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, UseGuards, Request, Put, Param, ParseIntPipe, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, UseGuards, Request, Put, Param, ParseIntPipe, ForbiddenException, Delete } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
@@ -29,11 +29,9 @@ export class EventsController {
   @Post('generate-birthday-death')
   @UseGuards(JwtAuthGuard)
   async generateBirthdayAndDeathEvents(@Request() req) {
-    const user = req.user;
-    if (!(user.role === 'admin' || user.role === 'branch_manager')) {
-      throw new ForbiddenException('Only admins and branch managers can generate events');
-    }
-    await this.events.generateBirthdayAndDeathEvents();
+    // Allow all authenticated users to generate family events
+    const userId = req.user.id;
+    await this.events.generateBirthdayAndDeathEvents(userId);
     return { message: 'Birthday and death events generated successfully' };
   }
 
@@ -78,6 +76,20 @@ export class EventsController {
     }
     
     return this.events.approveEvent(id, user.id, body.approved, body.notes);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  async deleteEvent(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req
+  ) {
+    const user = req.user;
+    if (!(user.role === 'admin' || user.role === 'branch_manager')) {
+      throw new ForbiddenException('Only admins and branch managers can delete events');
+    }
+    
+    return this.events.deleteEvent(id);
   }
 }
 

@@ -20,4 +20,7 @@ export declare class EventsController {
         approved: boolean;
         notes?: string;
     }, req: any): Promise<import("./event.entity").Event>;
+    deleteEvent(id: number, req: any): Promise<{
+        message: string;
+    }>;
 }
